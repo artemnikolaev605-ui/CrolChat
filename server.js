@@ -106,7 +106,7 @@ socket.on('dm:open', ({ targetId } = {}) => {
 const myId = socketUser.get(socket.id);
 const me = users.get(myId);
 const target = users.get(targetId);
-if (!meы =============targetId === myId) return;
+if (!me || !target || targetId === myId) return;
 
 const key = dmKey(myId, targetId);
 let roomId = dmIndex.get(key);
