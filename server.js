@@ -159,7 +159,7 @@ io.to(roomId).emit('message', { roomId, msg });
 socket.on('typing', ({ roomId } = {}) => {
 const myId = socketUser.get(socket.id);
 const user = users.get(myId);
-if (!user || !rooms.has(roomId) || !socekt.rooms.has(roomId)) return;
+if (!user || !rooms.has(roomId) || !socket.rooms.has(roomId)) return;
 socket.to(roomId).emit('typing', { roomId, userId: myId, name: user.name });
 });
 
