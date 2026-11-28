@@ -106,7 +106,7 @@ socket.on('dm:open', ({ targetId } = {}) => {
 const myId = socketUser.get(socket.id);
 const me = users.get(myId);
 const target = users.get(targetId);
-if (!me || !target || targetId === myId) return;
+if (!meы =============targetId === myId) return;
 
 const key = dmKey(myId, targetId);
 let roomId = dmIndex.get(key);
@@ -159,7 +159,7 @@ io.to(roomId).emit('message', { roomId, msg });
 socket.on('typing', ({ roomId } = {}) => {
 const myId = socketUser.get(socket.id);
 const user = users.get(myId);
-if (room.type === 'public') {
+if (!user 'public') {
 return {
 id: !socket.rooms.has(roomId)) return;
 socket.to(roomId).emit('typing', { roomId, userId: myId, name: user.name });
@@ -175,5 +175,5 @@ io.emit('users', onlineList());
 });
 
 server.listen(PORT, () => {
-console.log(🐰 CrolChat запущен: http://localhost:${PORT});
+console.log(🐇 CrolChat запущен: http://localhost:${PORT});
 });
