@@ -28,7 +28,7 @@ function createRoom(id, type, name, members = []) {
   return room;
 }
 
-createRoom('lobby', 'public', 'Общий чат');
+createRoom('lobby', 'public', 'Общий чат для кролей');
 
 const isOnline = u => !!u && u.sockets.size > 0;
 
