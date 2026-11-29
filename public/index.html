@@ -324,27 +324,41 @@
     scrollBottom();
   }
 
-  function msgEl(m, room) {
-    const own = me && m.from === me.id; const el = document.createElement("div"); el.className = "msg " + (own ? "own" : "other");
-    if (!own && room.type === "public") { const author = document.createElement("div"); author.className = "msg-author"; author.style.color = m.color; author.textContent = m.name; el.appendChild(author); }
-    const time = document.createElement("span"); time.className = "time"; time.textContent = fmtTime(m.ts);
-        if (m.image) {
+    function msgEl(m, room) {
+    const own = me && m.from === me.id; 
+    const el = document.createElement("div"); 
+    el.className = "msg " + (own ? "own" : "other");
+    
+    if (!own && room.type === "public") { 
+      const author = document.createElement("div"); 
+      author.className = "msg-author"; 
+      author.style.color = m.color; 
+      author.textContent = m.name; 
+      el.appendChild(author); 
+    }
+    
+    // Если есть картинка — показываем её
+    if (m.image) {
       const img = document.createElement("img");
       img.src = m.image;
       img.className = "msg-img";
-      // По клику на фото открываем его на весь экран в новой вкладке
       img.addEventListener("click", () => window.open(m.image, "_blank"));
       el.appendChild(img);
-    } else {
+    } 
+    // Если есть текст — показываем текст
+    if (m.text) {
       const text = document.createElement("span"); 
       text.textContent = m.text;
       el.appendChild(text);
     }
 
+    // Время сообщения (добавляем только один раз)
     const time = document.createElement("span"); 
     time.className = "time"; 
     time.textContent = fmtTime(m.ts);
     el.appendChild(time); 
+    
+    return el;
   }
 
   function typingEl() { const el = document.createElement("div"); el.className = "msg other typing"; for (let i = 0; i < 3; i++) { const d = document.createElement("span"); d.className = "typing-dot"; el.appendChild(d); } return el; }
