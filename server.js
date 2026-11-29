@@ -6,14 +6,14 @@ const { Server } = require('socket.io');
 const PORT = process.env.PORT || 3000;
 const app = express();
 const server = http.createServer(app);
-// Увеличиваем лимит до 5 МБ для отправки фото
+// Увеличиваем лимит до 5 МБ для фото и голосовых
 const io = new Server(server, { maxHttpBufferSize: 5e6 });
 
 app.use(express.static(path.join(__dirname, 'public')));
 
 const MAX_HISTORY = 200;
 const COLORS = ['#f472b6','#60a5fa','#34d399','#fbbf24','#a78bfa','#fb7185','#22d3ee'];
-const EMOJIS = ['🐰'];
+const EMOJIS = ['🙂','😎','🦊','🐼','🐸','🦉','🐨','🐙'];
 
 const users = new Map();      
 const socketUser = new Map(); 
@@ -79,19 +79,19 @@ io.on('connection', socket => {
     socket.emit('init', { me: { id: user.id, name: user.name, color: user.color, emoji: user.emoji }, users: onlineList(), chats });
     io.emit('users', onlineList());
   });
-  // Проверка, свободен ли ID при регистрации
+
   socket.on('check_id', ({ id }, callback) => {
     const cleanId = String(id || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 10);
     if (!cleanId) return callback({ success: false, message: 'Некорректный ID' });
     
     const user = users.get(cleanId);
-    // Если пользователь с таким ID существует и он сейчас в сети (у него есть активные сокеты) — запрещаем
     if (user && user.sockets.size > 0) {
-      callback({ success: false, message: 'Этот ID уже занят другим пользователем. Придумайте другой.' });
+      callback({ success: false, message: 'Этот ID уже занят другим пользователем.' });
     } else {
       callback({ success: true });
     }
   });
+
   socket.on('dm:open', ({ targetId } = {}) => {
     const myId = socketUser.get(socket.id);
     const me = users.get(myId);
@@ -114,7 +114,7 @@ io.on('connection', socket => {
     for (const sid of target.sockets) { const s = io.sockets.sockets.get(sid); if (s) s.emit('dm', { chat: chatFor(room, targetId) }); }
   });
 
-    socket.on('message', ({ roomId, text, image, audio } = {}) => {
+  socket.on('message', ({ roomId, text, image, audio, replyTo } = {}) => {
     const myId = socketUser.get(socket.id);
     const user = users.get(myId);
     const room = rooms.get(roomId);
@@ -123,13 +123,26 @@ io.on('connection', socket => {
     const clean = String(text || '').replace(/\s+$/, '').slice(0, 2000);
     if (!clean.trim() && !image && !audio) return;
 
-            const msg = { 
+    const msg = { 
       id: uid(), from: myId, name: user.name, color: user.color, emoji: user.emoji, 
       text: clean, image: image || null, audio: audio || null, replyTo: replyTo || null, ts: Date.now() 
     };
+    
     room.messages.push(msg);
     if (room.messages.length > MAX_HISTORY) room.messages.shift();
     io.to(roomId).emit('message', { roomId, msg });
+  });
+
+  socket.on('message:delete', ({ roomId, msgId } = {}) => {
+    const myId = socketUser.get(socket.id);
+    const room = rooms.get(roomId);
+    if (!myId || !room) return;
+
+    const msgIndex = room.messages.findIndex(m => m.id === msgId);
+    if (msgIndex !== -1 && room.messages[msgIndex].from === myId) {
+      room.messages.splice(msgIndex, 1);
+      io.to(roomId).emit('message:deleted', { roomId, msgId });
+    }
   });
 
   socket.on('typing', ({ roomId } = {}) => {
@@ -138,22 +151,7 @@ io.on('connection', socket => {
     if (!user || !rooms.has(roomId) || !socket.rooms.has(roomId)) return;
     socket.to(roomId).emit('typing', { roomId, userId: myId, name: user.name });
   });
-  // Удаление конкретного сообщения
-  socket.on('message:delete', ({ roomId, msgId } = {}) => {
-    const myId = socketUser.get(socket.id);
-    const room = rooms.get(roomId);
-    if (!myId || !room) return;
 
-    // Ищем сообщение в комнате
-    const msgIndex = room.messages.findIndex(m => m.id === msgId);
-    
-    // Если нашли и это сообщение написал именно этот пользователь — удаляем
-    if (msgIndex !== -1 && room.messages[msgIndex].from === myId) {
-      room.messages.splice(msgIndex, 1);
-      // Сообщаем всем в комнате, что сообщение удалено
-      io.to(roomId).emit('message:deleted', { roomId, msgId });
-    }
-  });
   socket.on('chat:delete', ({ roomId } = {}) => {
     const myId = socketUser.get(socket.id);
     const room = rooms.get(roomId);
