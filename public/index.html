@@ -94,9 +94,19 @@
   .reply-btn:hover { color: var(--accent); transform: scale(1.2); }
   .msg.own .reply-btn:hover { color: #04281d; }
   
-  .msg-reply { background: rgba(0,0,0,0.15); border-left: 3px solid var(--accent); padding: 6px 10px; border-radius: 6px; margin-bottom: 6px; font-size: 12px; cursor: pointer; }
+    .msg-reply { 
+    background: rgba(0,0,0,0.15); 
+    border-left: 3px solid var(--accent); 
+    padding: 6px 10px; 
+    border-radius: 6px; 
+    margin-bottom: 6px; 
+    font-size: 12px; 
+    cursor: pointer; 
+    max-width: 100%; 
+    box-sizing: border-box;
+  }
   .msg.own .msg-reply { background: rgba(255,255,255,0.2); border-left-color: #04281d; }
-  .msg-reply-name { font-weight: bold; margin-bottom: 2px; }
+  .msg-reply-name { font-weight: bold; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .msg-reply-text { color: inherit; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .reply-preview { display: none; align-items: center; justify-content: space-between; padding: 10px 16px; background: var(--panel-2); border-top: 1px solid var(--border); font-size: 13px; }
