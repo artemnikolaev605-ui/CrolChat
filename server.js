@@ -6,7 +6,7 @@ const { Server } = require('socket.io');
 const PORT = process.env.PORT || 3000;
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server);
+const io = new Server(server, { maxHttpBufferSize: 5e6 });
 
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -101,18 +101,30 @@ io.on('connection', socket => {
     for (const sid of target.sockets) { const s = io.sockets.sockets.get(sid); if (s) s.emit('dm', { chat: chatFor(room, targetId) }); }
   });
 
-  socket.on('message', ({ roomId, text } = {}) => {
+   socket.on('message', ({ roomId, text, image } = {}) => {
     const myId = socketUser.get(socket.id);
     const user = users.get(myId);
     const room = rooms.get(roomId);
-    if (!user || !room || !socket.rooms.has(roomId)) return;
+    if (!user || !room) return;
+    if (!socket.rooms.has(roomId)) return;
 
     const clean = String(text || '').replace(/\s+$/, '').slice(0, 2000);
-    if (!clean.trim()) return;
+    if (!clean.trim() && !image) return; // Если нет ни текста, ни фото — выходим
 
-    const msg = { id: uid(), from: myId, name: user.name, color: user.color, emoji: user.emoji, text: clean, ts: Date.now() };
+    const msg = {
+      id: uid(),
+      from: myId,
+      name: user.name,
+      color: user.color,
+      emoji: user.emoji,
+      text: clean,
+      image: image || null, // Сохраняем картинку
+      ts: Date.now()
+    };
+
     room.messages.push(msg);
     if (room.messages.length > MAX_HISTORY) room.messages.shift();
+
     io.to(roomId).emit('message', { roomId, msg });
   });
 
