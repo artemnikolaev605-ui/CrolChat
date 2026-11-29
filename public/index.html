@@ -80,6 +80,19 @@
   .msg.other { align-self: flex-start; background: var(--panel-2); border-bottom-left-radius: 5px; }
   .msg-author { font-size: 11px; font-weight: 700; margin-bottom: 3px; }
   .msg .time { font-size: 10px; opacity: .55; margin-left: 8px; }
+   .msg-delete-btn { 
+    display: inline-block; 
+    margin-left: 8px; 
+    font-size: 13px; 
+    color: rgba(255, 255, 255, 0.4); 
+    cursor: pointer; 
+    transition: 0.2s; 
+    vertical-align: middle;
+  }
+  /* Для своих сообщений (на зеленом фоне) крестик должен быть темным */
+  .msg.own .msg-delete-btn { color: rgba(0, 0, 0, 0.4); }
+  .msg-delete-btn:hover { color: #ef4444; transform: scale(1.2); }
+  .msg.own .msg-delete-btn:hover { color: #7f1d1d; }
   .msg-img { max-width: 100%; border-radius: 12px; margin-top: 4px; display: block; cursor: pointer; transition: 0.2s; }
   .msg-img:hover { opacity: 0.9; }
   .empty-chat { margin: auto; text-align: center; color: var(--muted); font-size: 13.5px; }
@@ -302,7 +315,19 @@
     typingTimers.set(roomId, setTimeout(() => { typingRooms.delete(roomId); if (roomId === currentRoomId) { renderHeader(); renderMessages(); } }, 2600));
     if (roomId === currentRoomId) { renderHeader(); renderMessages(); }
   });
-
+  socket.on("message:deleted", ({ roomId, msgId }) => {
+    const room = rooms.get(roomId);
+    if (room) {
+      // Удаляем сообщение из памяти
+      room.messages = room.messages.filter(m => m.id !== msgId);
+      
+      // Если мы сейчас в этом чате — перерисовываем сообщения
+      if (roomId === currentRoomId) renderMessages();
+      
+      // Обновляем превью в списке чатов (вдруг мы удалили последнее)
+      renderChatList();
+    }
+  });
   socket.on("chat:cleared", ({ roomId }) => { const room = rooms.get(roomId); if (room) { room.messages = []; if (roomId === currentRoomId) renderMessages(); renderChatList(); } });
   socket.on("user:found", ({ user }) => { $("findIdInput").value = ""; openDmWith(user.id); });
   socket.on("user:not_found", ({ targetId }) => { alert("Пользователь с ID " + targetId + " не найден."); });
@@ -412,7 +437,27 @@
     if (m.text) {
       const text = document.createElement("span"); text.textContent = m.text; el.appendChild(text);
     }
-    const time = document.createElement("span"); time.className = "time"; time.textContent = fmtTime(m.ts); el.appendChild(time); 
+        // 4. Время и кнопка удаления
+    const time = document.createElement("span"); 
+    time.className = "time"; 
+    time.textContent = fmtTime(m.ts); 
+    
+    // Если это наше сообщение — добавляем крестик
+    if (own) {
+      const delBtn = document.createElement("span");
+      delBtn.className = "msg-delete-btn";
+      delBtn.innerHTML = "✕";
+      delBtn.title = "Удалить сообщение";
+      delBtn.addEventListener("click", (e) => {
+        e.stopPropagation(); // Чтобы не срабатывали другие клики
+        if (confirm("Удалить это сообщение?")) {
+          socket.emit("message:delete", { roomId: room.id, msgId: m.id });
+        }
+      });
+      time.appendChild(delBtn);
+    }
+    
+    el.appendChild(time);  
     return el;
   }
 
