@@ -6,7 +6,7 @@ const { Server } = require('socket.io');
 const PORT = process.env.PORT || 3000;
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, { maxHttpBufferSize: 5e6 });
+const io = new Server(server, { maxHttpBufferSize: 5e6 }); // Лимит 5МБ для картинок
 
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -28,7 +28,7 @@ function createRoom(id, type, name, members = []) {
   return room;
 }
 
-createRoom('lobby', 'public', 'Общий чат для кролей');
+createRoom('lobby', 'public', 'Общий чат');
 
 const isOnline = u => !!u && u.sockets.size > 0;
 
@@ -101,30 +101,18 @@ io.on('connection', socket => {
     for (const sid of target.sockets) { const s = io.sockets.sockets.get(sid); if (s) s.emit('dm', { chat: chatFor(room, targetId) }); }
   });
 
-   socket.on('message', ({ roomId, text, image } = {}) => {
+  socket.on('message', ({ roomId, text, image } = {}) => {
     const myId = socketUser.get(socket.id);
     const user = users.get(myId);
     const room = rooms.get(roomId);
-    if (!user || !room) return;
-    if (!socket.rooms.has(roomId)) return;
+    if (!user || !room || !socket.rooms.has(roomId)) return;
 
     const clean = String(text || '').replace(/\s+$/, '').slice(0, 2000);
-    if (!clean.trim() && !image) return; // Если нет ни текста, ни фото — выходим
+    if (!clean.trim() && !image) return;
 
-    const msg = {
-      id: uid(),
-      from: myId,
-      name: user.name,
-      color: user.color,
-      emoji: user.emoji,
-      text: clean,
-      image: image || null, // Сохраняем картинку
-      ts: Date.now()
-    };
-
+    const msg = { id: uid(), from: myId, name: user.name, color: user.color, emoji: user.emoji, text: clean, image: image || null, ts: Date.now() };
     room.messages.push(msg);
     if (room.messages.length > MAX_HISTORY) room.messages.shift();
-
     io.to(roomId).emit('message', { roomId, msg });
   });
 
