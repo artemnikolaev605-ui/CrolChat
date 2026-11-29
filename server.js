@@ -138,7 +138,22 @@ io.on('connection', socket => {
     if (!user || !rooms.has(roomId) || !socket.rooms.has(roomId)) return;
     socket.to(roomId).emit('typing', { roomId, userId: myId, name: user.name });
   });
+  // Удаление конкретного сообщения
+  socket.on('message:delete', ({ roomId, msgId } = {}) => {
+    const myId = socketUser.get(socket.id);
+    const room = rooms.get(roomId);
+    if (!myId || !room) return;
 
+    // Ищем сообщение в комнате
+    const msgIndex = room.messages.findIndex(m => m.id === msgId);
+    
+    // Если нашли и это сообщение написал именно этот пользователь — удаляем
+    if (msgIndex !== -1 && room.messages[msgIndex].from === myId) {
+      room.messages.splice(msgIndex, 1);
+      // Сообщаем всем в комнате, что сообщение удалено
+      io.to(roomId).emit('message:deleted', { roomId, msgId });
+    }
+  });
   socket.on('chat:delete', ({ roomId } = {}) => {
     const myId = socketUser.get(socket.id);
     const room = rooms.get(roomId);
