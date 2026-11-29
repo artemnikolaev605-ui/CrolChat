@@ -123,9 +123,9 @@ io.on('connection', socket => {
     const clean = String(text || '').replace(/\s+$/, '').slice(0, 2000);
     if (!clean.trim() && !image && !audio) return;
 
-        const msg = { 
+            const msg = { 
       id: uid(), from: myId, name: user.name, color: user.color, emoji: user.emoji, 
-      text: clean, image: image || null, audio: audio || null, ts: Date.now() 
+      text: clean, image: image || null, audio: audio || null, replyTo: replyTo || null, ts: Date.now() 
     };
     room.messages.push(msg);
     if (room.messages.length > MAX_HISTORY) room.messages.shift();
