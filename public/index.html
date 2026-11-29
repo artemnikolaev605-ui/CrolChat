@@ -89,6 +89,11 @@
   .send-btn { flex: 0 0 48px; width: 48px; height: 48px; border: none; border-radius: 14px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #04281d; font-size: 18px; cursor: pointer; }
   .attach-btn { flex: 0 0 48px; width: 48px; height: 48px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel-2); color: var(--muted); font-size: 20px; cursor: pointer; display: grid; place-items: center; }
   .attach-btn:hover { background: #232d3d; color: var(--text); }
+  .mic-btn { flex: 0 0 48px; width: 48px; height: 48px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel-2); color: var(--muted); font-size: 20px; cursor: pointer; display: grid; place-items: center; }
+  .mic-btn:hover { background: #232d3d; color: var(--text); }
+  .mic-btn.recording { background: #ef4444; color: white; border-color: #ef4444; animation: pulse 1s infinite; }
+  @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+  .msg-audio { width: 100%; min-width: 220px; max-width: 300px; margin-top: 4px; display: block; outline: none; }
   
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(3,6,10,.75); backdrop-filter: blur(5px);
@@ -152,6 +157,13 @@
       <button type="button" class="attach-btn" id="attachBtn" title="Прикрепить фото">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+        </svg>
+      </button>
+           <button type="button" class="mic-btn" id="micBtn" title="Записать голосовое">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          <line x1="12" y1="19" x2="12" y2="22"></line>
         </svg>
       </button>
       <input type="text" id="msgInput" placeholder="Написать сообщение…" autocomplete="off" maxlength="2000" />
@@ -367,7 +379,7 @@
     top.append(name, time);
     const bottom = document.createElement("div"); bottom.className = "chat-bottom";
     const prev = document.createElement("div"); prev.className = "chat-preview"; 
-    prev.textContent = last ? (me && last.from === me.id ? "Вы: " : "") + (last.image ? "📷 Фото" : last.text) : "Нет сообщений";
+    prev.textContent = last ? (me && last.from === me.id ? "Вы: " : "") + (last.image ? "📷 Фото" : (last.audio ? "🎤 Голосовое" : last.text)) : "Нет сообщений";
     bottom.appendChild(prev);
     if (room.unread > 0) { const b = document.createElement("div"); b.className = "badge"; b.textContent = room.unread > 99 ? "99+" : room.unread; bottom.appendChild(b); }
     body.append(top, bottom); el.append(av, body); el.addEventListener("click", () => selectRoom(room.id)); return el;
@@ -390,6 +402,13 @@
       const img = document.createElement("img"); img.src = m.image; img.className = "msg-img";
       img.addEventListener("click", () => window.open(m.image, "_blank")); el.appendChild(img);
     } 
+       if (m.audio) {
+      const audioEl = document.createElement("audio");
+      audioEl.src = m.audio;
+      audioEl.controls = true;
+      audioEl.className = "msg-audio";
+      el.appendChild(audioEl);
+    }
     if (m.text) {
       const text = document.createElement("span"); text.textContent = m.text; el.appendChild(text);
     }
@@ -420,7 +439,66 @@
   composerEl.addEventListener("submit", e => { e.preventDefault(); const text = inputEl.value.trim(); if (!text || !currentRoomId) return; socket.emit("message", { roomId: currentRoomId, text }); inputEl.value = ""; inputEl.focus(); });
   inputEl.addEventListener("input", () => { if (!currentRoomId) return; const t = Date.now(); if (t - lastTypingSent > 1500) { lastTypingSent = t; socket.emit("typing", { roomId: currentRoomId }); } });
   searchEl.addEventListener("input", () => { filter = searchEl.value.trim(); renderChatList(); });
+  // --- ЛОГИКА ГОЛОСОВЫХ СООБЩЕНИЙ ---
+  let mediaRecorder;
+  let audioChunks = [];
+  let isRecording = false;
+  let recordTimeout;
 
+  $("micBtn").addEventListener("click", async () => {
+    if (!currentRoomId) return;
+
+    if (isRecording) {
+      // Останавливаем запись (идет отправка)
+      mediaRecorder.stop();
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder = new MediaRecorder(stream);
+      audioChunks = [];
+      
+      mediaRecorder.addEventListener("dataavailable", event => {
+        audioChunks.push(event.data);
+      });
+
+      mediaRecorder.addEventListener("stop", () => {
+        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+        const reader = new FileReader();
+        reader.readAsDataURL(audioBlob);
+        reader.onloadend = () => {
+          const base64Audio = reader.result;
+          socket.emit("message", { roomId: currentRoomId, text: "", audio: base64Audio });
+        };
+        
+        // Очищаем ресурсы
+        stream.getTracks().forEach(track => track.stop());
+        isRecording = false;
+        $("micBtn").classList.remove("recording");
+        $("msgInput").placeholder = "Написать сообщение…";
+        $("msgInput").disabled = false;
+        clearTimeout(recordTimeout);
+      });
+
+      mediaRecorder.start();
+      isRecording = true;
+      
+      // Меняем интерфейс на время записи
+      $("micBtn").classList.add("recording");
+      $("msgInput").placeholder = "Идет запись... (нажмите еще раз, чтобы отправить)";
+      $("msgInput").disabled = true;
+
+      // Автоматическая остановка через 60 секунд, чтобы не перегрузить сервер
+      recordTimeout = setTimeout(() => {
+        if (isRecording) mediaRecorder.stop();
+      }, 60000);
+
+    } catch (err) {
+      alert("Нет доступа к микрофону. Разрешите его в настройках браузера.");
+    }
+  });
+  // ----------------------------------
   $("attachBtn").addEventListener("click", () => $("fileInput").click());
   $("fileInput").addEventListener("change", async (e) => {
     const file = e.target.files[0]; if (!file || !currentRoomId) return;
