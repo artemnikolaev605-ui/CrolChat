@@ -152,18 +152,41 @@
      osc.stop(ctx.currentTime + 0.1);
    } catch (e) {}
  }
-   socket.on("message", ({ roomId, msg }) => {
+    socket.on("message", ({ roomId, msg }) => {
     const room = rooms.get(roomId); if (!room) return;
     room.messages.push(msg); if (room.messages.length > 500) room.messages.shift();
-    if (!me || msg.from !== me.id) {
-  playSound();
-  if (document.hidden) {
-    document.title = "🔔 Новое сообщение — CrolChat";
-  }
-}
     typingRooms.delete(roomId);
+
+    // --- БЛОК УВЕДОМЛЕНИЙ И ЗВУКА ---
+    if (!me || msg.from !== me.id) {
+      // 1. Звук
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(800, ctx.currentTime);
+        osc.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.15);
+      } catch (e) { console.log("Звук заблокирован браузером"); }
+
+      // 2. Всплывающее окно (только если вкладка неактивна)
+      if (document.hidden) {
+        if ("Notification" in window && Notification.permission === "granted") {
+          new Notification("CrolChat", {
+            body: msg.name + ": " + msg.text,
+            icon: "https://cdn-icons-png.flaticon.com/512/616/616430.png" // Иконка кролика
+          });
+        }
+        // 3. Заголовок вкладки
+        document.title = "🔔 Новое сообщение — CrolChat";
+      }
+    }
+    // ---------------------------------
+
     if (roomId === currentRoomId) { renderMessages(); renderHeader(); renderChatList(); }
     else { room.unread = (room.unread || 0) + 1; renderChatList(); }
+  });
   });
   socket.on("typing", ({ roomId, name }) => {
     typingRooms.set(roomId, name);
@@ -171,7 +194,7 @@
     typingTimers.set(roomId, setTimeout(() => { typingRooms.delete(roomId); if (roomId === currentRoomId) { renderHeader(); renderMessages(); } }, 2600));
     if (roomId === currentRoomId) { renderHeader(); renderMessages(); }
   });
-  document.title = "CrolChat"; function selectRoom(id) { const room = rooms.get(id); if (!room) return; currentRoomId = id; room.unread = 0; app.classList.remove("show-list"); renderAll(); scrollBottom(); if (window.innerWidth > 760) inputEl.focus(); }
+  document.title = "CrolChat"; function selectRoom(id) { document.title = "CrolChat"; const room = rooms.get(id); if (!room) return; currentRoomId = id; room.unread = 0; app.classList.remove("show-list"); renderAll(); scrollBottom(); if (window.innerWidth > 760) inputEl.focus(); }
   function openDmWith(userId) { for (const r of rooms.values()) { if (r.type === "dm" && r.peer === userId) { selectRoom(r.id); return; } } socket.emit("dm:open", { targetId: userId }); }
   function renderHeader() {
     chatHeadEl.innerHTML = ""; const room = rooms.get(currentRoomId); if (!room) return;
@@ -236,6 +259,12 @@
   function scrollBottom() { messagesEl.scrollTop = messagesEl.scrollHeight; }
   function renderAll() { renderHeader(); renderChatList(); renderMessages(); }
   composerEl.addEventListener("submit", e => { e.preventDefault(); const text = inputEl.value.trim(); if (!text || !currentRoomId) return; socket.emit("message", { roomId: currentRoomId, text }); inputEl.value = ""; inputEl.focus(); });
+   $("nameForm").addEventListener("submit", e => {
+    e.preventDefault();
+    if ("Notification" in window) {
+      Notification.requestPermission(); // <-- ДОБАВИТЬ ЭТУ СТРОКУ
+    }
+    const name = nameInput.value.trim(); ...
   inputEl.addEventListener("input", () => { if (!currentRoomId) return; const t = Date.now(); if (t - lastTypingSent > 1500) { lastTypingSent = t; socket.emit("typing", { roomId: currentRoomId }); } });
   searchEl.addEventListener("input", () => { filter = searchEl.value.trim(); renderChatList(); });
   $("nameForm").addEventListener("submit", e => { e.preventDefault(); const name = nameInput.value.trim(); if (!name) { nameInput.focus(); return; } nameModal.classList.remove("open"); greet(name); });
