@@ -114,16 +114,19 @@ io.on('connection', socket => {
     for (const sid of target.sockets) { const s = io.sockets.sockets.get(sid); if (s) s.emit('dm', { chat: chatFor(room, targetId) }); }
   });
 
-  socket.on('message', ({ roomId, text, image } = {}) => {
+    socket.on('message', ({ roomId, text, image, audio } = {}) => {
     const myId = socketUser.get(socket.id);
     const user = users.get(myId);
     const room = rooms.get(roomId);
     if (!user || !room || !socket.rooms.has(roomId)) return;
 
     const clean = String(text || '').replace(/\s+$/, '').slice(0, 2000);
-    if (!clean.trim() && !image) return;
+    if (!clean.trim() && !image && !audio) return;
 
-    const msg = { id: uid(), from: myId, name: user.name, color: user.color, emoji: user.emoji, text: clean, image: image || null, ts: Date.now() };
+        const msg = { 
+      id: uid(), from: myId, name: user.name, color: user.color, emoji: user.emoji, 
+      text: clean, image: image || null, audio: audio || null, ts: Date.now() 
+    };
     room.messages.push(msg);
     if (room.messages.length > MAX_HISTORY) room.messages.shift();
     io.to(roomId).emit('message', { roomId, msg });
