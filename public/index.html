@@ -89,6 +89,31 @@
     transition: 0.2s; 
     vertical-align: middle;
   }
+   .msg-reply {
+    background: rgba(0,0,0,0.15); 
+    border-left: 3px solid var(--accent); 
+    padding: 6px 10px; 
+    border-radius: 6px; 
+    margin-bottom: 6px; 
+    font-size: 12px; 
+    cursor: pointer;
+  }
+  .msg.own .msg-reply { background: rgba(255,255,255,0.2); border-left-color: #04281d; }
+  .msg-reply-name { font-weight: bold; margin-bottom: 2px; }
+  .msg-reply-text { color: inherit; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .reply-btn { cursor: pointer; color: rgba(255,255,255,0.4); font-size: 14px; margin-left: 6px; vertical-align: middle; transition: 0.2s;}
+  .msg.own .reply-btn { color: rgba(0,0,0,0.4); }
+  .reply-btn:hover { color: var(--accent); transform: scale(1.2); }
+  .msg.own .reply-btn:hover { color: #04281d; }
+
+  /* Плашка ответа над полем ввода */
+  .reply-preview { display: none; align-items: center; justify-content: space-between; padding: 10px 16px; background: var(--panel-2); border-top: 1px solid var(--border); font-size: 13px; }
+  .reply-preview.open { display: flex; }
+  .reply-preview-info { display: flex; flex-direction: column; border-left: 3px solid var(--accent); padding-left: 10px; flex: 1; min-width: 0; }
+  .reply-preview-name { font-weight: bold; color: var(--accent); font-size: 12px; }
+  .reply-preview-text { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .reply-cancel { cursor: pointer; color: var(--muted); font-size: 20px; padding-left: 10px; }
+  .reply-cancel:hover { color: #ef4444; }
   /* Для своих сообщений (на зеленом фоне) крестик должен быть темным */
   .msg.own .msg-delete-btn { color: rgba(0, 0, 0, 0.4); }
   .msg-delete-btn:hover { color: #ef4444; transform: scale(1.2); }
@@ -165,6 +190,13 @@
   <main class="chat" id="mainChat">
     <header class="chat-head" id="chatHead"></header>
     <div class="messages" id="messages"></div>
+       <div class="reply-preview" id="replyPreview">
+      <div class="reply-preview-info">
+        <div class="reply-preview-name" id="replyPreviewName">Имя</div>
+        <div class="reply-preview-text" id="replyPreviewText">Текст...</div>
+      </div>
+      <div class="reply-cancel" id="replyCancelBtn">✕</div>
+    </div>
     <form class="composer" id="composer">
       <input type="file" id="fileInput" accept="image/*" style="display: none;" />
       <button type="button" class="attach-btn" id="attachBtn" title="Прикрепить фото">
@@ -227,6 +259,7 @@
   const app = $("app"), chatListEl = $("chatList"), chatHeadEl = $("chatHead"), messagesEl = $("messages"), composerEl = $("composer"), inputEl = $("msgInput"), searchEl = $("search"), nameModal = $("nameModal"), nameInput = $("nameInput"), meChip = $("meChip"), connDot = $("connDot");
   const LOBBY_ID = "lobby";
   let me = null; const rooms = new Map(); let currentRoomId = null; let onlineUsers = []; let filter = ""; let greeted = false;
+   let replyToMsg = null;
   const typingRooms = new Map(); const typingTimers = new Map(); let lastTypingSent = 0;
 
   function getUid() { let id = localStorage.getItem("crolchat_uid"); return id || null; }
@@ -422,7 +455,19 @@
     const own = me && m.from === me.id; 
     const el = document.createElement("div"); el.className = "msg " + (own ? "own" : "other");
     if (!own && room.type === "public") { const author = document.createElement("div"); author.className = "msg-author"; author.style.color = m.color; author.textContent = m.name; el.appendChild(author); }
-    
+        // Отрисовка ответа (цитаты), если оно есть
+    if (m.replyTo) {
+      const replyDiv = document.createElement("div");
+      replyDiv.className = "msg-reply";
+      const replyName = document.createElement("div");
+      replyName.className = "msg-reply-name";
+      replyName.textContent = m.replyTo.name;
+      const replyText = document.createElement("div");
+      replyText.className = "msg-reply-text";
+      replyText.textContent = m.replyTo.text || (m.replyTo.image ? "📷 Фото" : "🎤 Голосовое");
+      replyDiv.append(replyName, replyText);
+      el.appendChild(replyDiv);
+    }
     if (m.image) {
       const img = document.createElement("img"); img.src = m.image; img.className = "msg-img";
       img.addEventListener("click", () => window.open(m.image, "_blank")); el.appendChild(img);
@@ -456,7 +501,20 @@
       });
       time.appendChild(delBtn);
     }
-    
+        // Кнопка ответа
+    const replyBtn = document.createElement("span");
+    replyBtn.className = "reply-btn";
+    replyBtn.innerHTML = "↩";
+    replyBtn.title = "Ответить";
+    replyBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      replyToMsg = { id: m.id, name: m.name, text: m.text, image: m.image, audio: m.audio };
+      $("replyPreviewName").textContent = replyToMsg.name;
+      $("replyPreviewText").textContent = replyToMsg.text || (replyToMsg.image ? "📷 Фото" : "🎤 Голосовое");
+      $("replyPreview").classList.add("open");
+      inputEl.focus();
+    });
+    time.appendChild(replyBtn);
     el.appendChild(time);  
     return el;
   }
@@ -481,7 +539,11 @@
     });
   }
 
-  composerEl.addEventListener("submit", e => { e.preventDefault(); const text = inputEl.value.trim(); if (!text || !currentRoomId) return; socket.emit("message", { roomId: currentRoomId, text }); inputEl.value = ""; inputEl.focus(); });
+  composerEl.addEventListener("submit", e => { e.preventDefault(); const text = inputEl.value.trim(); if (!text || !currentRoomId) return;     socket.emit("message", { roomId: currentRoomId, text, replyTo: replyToMsg }); 
+    inputEl.value = ""; 
+    replyToMsg = null; 
+    $("replyPreview").classList.remove("open");
+    inputEl.focus(); inputEl.value = ""; inputEl.focus(); });
   inputEl.addEventListener("input", () => { if (!currentRoomId) return; const t = Date.now(); if (t - lastTypingSent > 1500) { lastTypingSent = t; socket.emit("typing", { roomId: currentRoomId }); } });
   searchEl.addEventListener("input", () => { filter = searchEl.value.trim(); renderChatList(); });
   // --- ЛОГИКА ГОЛОСОВЫХ СООБЩЕНИЙ ---
@@ -514,7 +576,9 @@
         reader.readAsDataURL(audioBlob);
         reader.onloadend = () => {
           const base64Audio = reader.result;
-          socket.emit("message", { roomId: currentRoomId, text: "", audio: base64Audio });
+                    socket.emit("message", { roomId: currentRoomId, text: "", audio: base64Audio, replyTo: replyToMsg });
+          replyToMsg = null; 
+          $("replyPreview").classList.remove("open");
         };
         
         // Очищаем ресурсы
@@ -550,7 +614,9 @@
     inputEl.placeholder = "Сжатие фото..."; inputEl.disabled = true;
     try {
       const base64Image = await compressImage(file);
-      socket.emit("message", { roomId: currentRoomId, text: "", image: base64Image });
+            socket.emit("message", { roomId: currentRoomId, text: "", image: base64Image, replyTo: replyToMsg });
+      replyToMsg = null; 
+      $("replyPreview").classList.remove("open");
     } catch (err) { alert("Ошибка при обработке фото"); } finally {
       inputEl.placeholder = "Написать сообщение…"; inputEl.disabled = false; $("fileInput").value = "";
     }
@@ -622,7 +688,10 @@
       location.reload();
     }
   });
-
+  $("replyCancelBtn").addEventListener("click", () => {
+    replyToMsg = null;
+    $("replyPreview").classList.remove("open");
+  });
   const savedName = localStorage.getItem("crolchat_name");
   const savedId = localStorage.getItem("crolchat_uid");
   if (savedName && savedId) { nameModal.classList.remove("open"); } else { nameModal.classList.add("open"); setTimeout(() => nameInput.focus(), 100); }
