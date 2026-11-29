@@ -114,7 +114,22 @@
   
   .me-chip, .btn, .attach-btn, .back-btn, .delete-btn, .copy-btn, .send-btn { transition: transform 0.1s ease, background 0.2s ease, opacity 0.2s ease; }
   .me-chip:active, .btn:active, .attach-btn:active, .back-btn:active, .delete-btn:active, .copy-btn:active, .send-btn:active { transform: scale(0.94); opacity: 0.8; }
+  /* Анимация выезда чата вправо */
+  .chat.closing {
+    animation: slideOutRight 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+  @keyframes slideOutRight {
+    to { transform: translateX(100%); opacity: 0; }
+  }
 
+  /* Анимация выезда чата справа (при открытии) */
+  .chat.opening {
+    animation: slideInRight 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+  @keyframes slideInRight {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
   @media (max-width: 760px) {
     body { padding: 0; }
     .app { width: 100%; height: 100%; grid-template-columns: 1fr; border: none; border-radius: 0; }
@@ -281,11 +296,24 @@
   socket.on("user:found", ({ user }) => { $("findIdInput").value = ""; openDmWith(user.id); });
   socket.on("user:not_found", ({ targetId }) => { alert("Пользователь с ID " + targetId + " не найден."); });
 
-  function selectRoom(id) {
+   function selectRoom(id) {
     document.title = "CrolChat";
     const room = rooms.get(id); if (!room) return; 
-    currentRoomId = id; room.unread = 0; app.classList.remove("show-list"); 
-    renderAll(); scrollBottom(); 
+    currentRoomId = id; 
+    room.unread = 0; 
+    
+    // Если мы на телефоне (экран меньше 760px) — включаем анимацию выезда
+    if (window.innerWidth <= 760 && app.classList.contains("show-list")) {
+      app.classList.remove("show-list");
+      const chatEl = document.querySelector(".chat");
+      chatEl.classList.add("opening");
+      setTimeout(() => chatEl.classList.remove("opening"), 300);
+    } else {
+      app.classList.remove("show-list");
+    }
+    
+    renderAll(); 
+    scrollBottom(); 
     const msgs = document.getElementById("messages");
     msgs.style.animation = 'none'; msgs.offsetHeight; msgs.style.animation = null; 
     if (window.innerWidth > 760) inputEl.focus();
@@ -303,7 +331,19 @@
 
   function renderHeader() {
     chatHeadEl.innerHTML = ""; const room = rooms.get(currentRoomId); if (!room) return;
-    const back = document.createElement("button"); back.className = "back-btn"; back.textContent = "‹"; back.addEventListener("click", () => app.classList.add("show-list"));
+        const back = document.createElement("button"); 
+    back.className = "back-btn"; 
+    back.textContent = "‹"; 
+    back.addEventListener("click", () => {
+      const chatEl = document.querySelector(".chat");
+      chatEl.classList.add("closing"); // Запускаем анимацию выезда
+      
+      // Ждем 280мс (пока идет анимация), затем показываем список чатов
+      setTimeout(() => {
+        chatEl.classList.remove("closing");
+        app.classList.add("show-list");
+      }, 280);
+    });
     const av = avatarEl(room.emoji, room.color, true); if (room.type === "dm") av.appendChild(statusDot(room.online));
     const info = document.createElement("div"); info.className = "head-info";
     const name = document.createElement("div"); name.className = "head-name"; name.textContent = room.name;
