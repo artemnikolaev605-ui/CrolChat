@@ -89,10 +89,21 @@
   .msg-delete-btn:hover { color: #ef4444; transform: scale(1.2); }
   .msg.own .msg-delete-btn:hover { color: #7f1d1d; }
   
-  .reply-btn { margin-left: 6px; color: rgba(255, 255, 255, 0.4); cursor: pointer; font-size: 14px; transition: 0.2s;}
+    .reply-btn { 
+    display: inline-flex; 
+    align-items: center; 
+    justify-content: center; 
+    width: 24px; 
+    height: 24px; 
+    border-radius: 50%; 
+    margin-left: 6px; 
+    color: rgba(255, 255, 255, 0.4); 
+    cursor: pointer; 
+    transition: 0.2s;
+  }
   .msg.own .reply-btn { color: rgba(0,0,0,0.4); }
-  .reply-btn:hover { color: var(--accent); transform: scale(1.2); }
-  .msg.own .reply-btn:hover { color: #04281d; }
+  .reply-btn:hover { background: rgba(255,255,255,0.1); color: var(--accent); transform: scale(1.1); }
+  .msg.own .reply-btn:hover { background: rgba(0,0,0,0.1); color: #04281d; }
   
     .msg-reply { 
     background: rgba(0,0,0,0.15); 
@@ -452,7 +463,7 @@
       time.appendChild(delBtn);
     }
     
-    const replyBtn = document.createElement("span"); replyBtn.className = "reply-btn"; replyBtn.innerHTML = "↩"; replyBtn.title = "Ответить";
+    const replyBtn = document.createElement("span"); replyBtn.className = "reply-btn";     replyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg>'; replyBtn.title = "Ответить";
     replyBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       replyToMsg = { id: m.id, name: m.name, text: m.text, image: m.image, audio: m.audio };
