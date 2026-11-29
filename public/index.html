@@ -164,12 +164,13 @@
   socket.on("connect", () => { greeted = false; connDot.classList.add("on"); const saved = localStorage.getItem("crolchat_name"); if (saved) greet(saved); });
   socket.on("disconnect", () => { greeted = false; connDot.classList.remove("on"); });
   
-  socket.on("init", ({ me: u, users, chats }) => {
-        me = u;
+    socket.on("init", ({ me: u, users, chats }) => {
+    me = u; 
     onlineUsers = users; 
     rooms.clear();
     for (const c of chats) { rooms.set(c.id, { id: c.id, type: c.type, name: c.name, peer: c.peer || null, emoji: c.emoji, color: c.color, online: c.online !== undefined ? c.online : true, messages: c.messages || [], unread: 0 }); }
     
+    // --- Вот этот блок отвечает за плашку ---
     meChip.textContent = u.emoji + "  " + u.name;
     meChip.style.cursor = "pointer";
     meChip.title = "Открыть профиль";
@@ -181,6 +182,11 @@
       $("profId").textContent = me.id;
       $("profileModal").classList.add("open");
     };
+    // ----------------------------------------
+
+    if (!currentRoomId || !rooms.has(currentRoomId)) currentRoomId = LOBBY_ID;
+    app.classList.remove("show-list"); renderAll();
+  });
     
     // Удаляем старый обработчик, если он был, и добавляем новый
     const newChip = meChip.cloneNode(true);
