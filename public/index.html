@@ -433,7 +433,7 @@
     }
   });
 
-  $("nameForm").addEventListener("submit", e => { 
+    $("nameForm").addEventListener("submit", e => { 
     e.preventDefault(); 
     if ("Notification" in window) { Notification.requestPermission(); } 
     
@@ -443,11 +443,30 @@
     if (!name) { nameInput.focus(); return; }
     if (!customId) { alert("Придумайте ID (английские буквы и цифры)"); $("idInput").focus(); return; }
 
-    MY_UID = customId;
-    localStorage.setItem("crolchat_uid", MY_UID);
-    
-    nameModal.classList.remove("open"); 
-    greet(name); 
+    // Меняем кнопку на время проверки
+    const btn = e.target.querySelector('button[type="submit"]');
+    const originalText = btn.textContent;
+    btn.textContent = "Проверка...";
+    btn.disabled = true;
+
+    // Отправляем запрос на сервер: свободен ли ID?
+    socket.emit("check_id", { id: customId }, (res) => {
+      // Возвращаем кнопку в исходное состояние
+      btn.textContent = originalText;
+      btn.disabled = false;
+      
+      if (res.success) {
+        // Если свободен — заходим
+        MY_UID = customId;
+        localStorage.setItem("crolchat_uid", MY_UID);
+        nameModal.classList.remove("open"); 
+        greet(name); 
+      } else {
+        // Если занят — показываем ошибку
+        alert(res.message);
+        $("idInput").focus();
+      }
+    });
   });
 
   meChip.addEventListener("click", () => {
