@@ -10,227 +10,162 @@ const io = new Server(server);
 
 app.use(express.static(path.join(__dirname, 'public')));
 
-/* ======================== Хранилище ======================== */
 const MAX_HISTORY = 200;
 const COLORS = ['#f472b6','#60a5fa','#34d399','#fbbf24','#a78bfa','#fb7185','#22d3ee'];
 const EMOJIS = ['🙂','😎','🦊','🐼','🐸','🦉','🐨','🐙'];
 
-const users = new Map();
-const socketUser = new Map();
-const rooms = new Map();
-const dmIndex = new Map();
+const users = new Map();      
+const socketUser = new Map(); 
+const rooms = new Map();      
+const dmIndex = new Map();    
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 const dmKey = (a, b) => [a, b].sort().join('|');
 
 function createRoom(id, type, name, members = []) {
-const room = { id, type, name, members, messages: [] };
-rooms.set(id, room);
-return room;
+  const room = { id, type, name, members, messages: [] };
+  rooms.set(id, room);
+  return room;
 }
 
 createRoom('lobby', 'public', 'Общий чат');
 
-/* ======================== Утилиты ======================== */
 const isOnline = u => !!u && u.sockets.size > 0;
 
 function onlineList() {
-return [...users.values()]
-.filter(isOnline)
-.map(u => ({ id: u.id, name: u.name, color: u.color, emoji: u.emoji }));
+  return [...users.values()]
+    .filter(isOnline)
+    .map(u => ({ id: u.id, name: u.name, color: u.color, emoji: u.emoji }));
 }
 
 function chatFor(room, viewerId) {
-if (room.type === 'public') {
-return {
-id: room.id, type: 'public', name: room.name,
-emoji: '🌐', color: '#22c55e', messages: room.messages
-};
-}
-const peerId = room.members.find(m => m !== viewerId);
-const peer = users.get(peerId);
-return {
-id: room.id, type: 'dm',
-name: peer ? peer.name : 'Неизвестный',
-peer: peerId,
-emoji: peer ? peer.emoji : '❔',
-color: peer ? peer.color : '#8a97a8',
-online: isOnline(peer),
-messages: room.messages
-};
-}
-
-/* ======================== Socket.IO ======================== */
-io.on('connection', socket => {
-
-socket.on('hello', ({ uid: rawUid, name } = {}) => {
-const clean = String(name || '').trim().slice(0, 24) || 'Гость';
-let id = String(rawUid || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32);
-if (!id) id = 'u' + uid();
-
-let user = users.get(id);
-if (!user) {
-  user = {
-    id,
-    name: clean,
-    color: COLORS[Math.floor(Math.random() * COLORS.length)],
-    emoji: EMOJIS[Math.floor(Math.random() * EMOJIS.length)],
-    sockets: new Set()
-  };
-  users.set(id, user);
-}
-user.name = clean;
-user.sockets.add(socket.id);
-socketUser.set(socket.id, id);
-
-socket.join('lobby');
-
-const chats = [chatFor(rooms.get('lobby'), id)];
-for (const room of rooms.values()) {
-  if (room.type === 'dm' && room.members.includes(id)) {
-    socket.join(room.id);
-    chats.push(chatFor(room, id));
+  if (room.type === 'public') {
+    return { id: room.id, type: 'public', name: room.name, emoji: '🌐', color: '#22c55e', messages: room.messages };
   }
+  const peerId = room.members.find(m => m !== viewerId);
+  const peer = users.get(peerId);
+  return {
+    id: room.id, type: 'dm', name: peer ? peer.name : 'Неизвестный', peer: peerId,
+    emoji: peer ? peer.emoji : '❔', color: peer ? peer.color : '#8a97a8',
+    online: isOnline(peer), messages: room.messages
+  };
 }
 
-socket.emit('init', {
-  me: { id: user.id, name: user.name, color: user.color, emoji: user.emoji },
-  users: onlineList(),
-  chats
-});
+io.on('connection', socket => {
+  socket.on('hello', ({ uid: rawUid, name } = {}) => {
+    const clean = String(name || '').trim().slice(0, 24) || 'Гость';
+    let id = String(rawUid || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32);
+    if (!id) id = 'u' + uid();
 
-io.emit('users', onlineList());
-});
-
-socket.on('dm:open', ({ targetId } = {}) => {
-const myId = socketUser.get(socket.id);
-const me = users.get(myId);
-const target = users.get(targetId);
-if (!me || !target || targetId === myId) return;
-
-const key = dmKey(myId, targetId);
-let roomId = dmIndex.get(key);
-if (!roomId) {
-  roomId = 'dm_' + uid();
-  createRoom(roomId, 'dm', '', [myId, targetId]);
-  dmIndex.set(key, roomId);
-}
-const room = rooms.get(roomId);
-
-socket.join(roomId);
-for (const sid of target.sockets) {
-  const s = io.sockets.sockets.get(sid);
-  if (s) s.join(roomId);
-}
-
-socket.emit('dm', { chat: chatFor(room, myId) });
-for (const sid of target.sockets) {
-  const s = io.sockets.sockets.get(sid);
-  if (s) s.emit('dm', { chat: chatFor(room, targetId) });
-}
-});
-
-socket.on('message', ({ roomId, text } = {}) => {
-const myId = socketUser.get(socket.id);
-const user = users.get(myId);
-const room = rooms.get(roomId);
-if (!user || !room) return;
-if (!socket.rooms.has(roomId)) return;
-
-const clean = String(text || '').replace(/\s+$/, '').slice(0, 2000);
-if (!clean.trim()) return;
-
-const msg = {
-  id: uid(),
-  from: myId,
-  name: user.name,
-  color: user.color,
-  emoji: user.emoji,
-  text: clean,
-  ts: Date.now()
-};
-
-room.messages.push(msg);
-if (room.messages.length > MAX_HISTORY) room.messages.shift();
-
-io.to(roomId).emit('message', { roomId, msg });
-});
-
-socket.on('user:rename', ({ name } = {}) => {
-    const myId = socketUser.get(socket.id);
-    const user = users.get(myId);
-    if (!user) return;
-
-    const clean = String(name || '').trim().slice(0, 24);
-    if (!clean) return;
-
+    let user = users.get(id);
+    if (!user) {
+      user = { id, name: clean, color: COLORS[Math.floor(Math.random() * COLORS.length)], emoji: EMOJIS[Math.floor(Math.random() * EMOJIS.length)], sockets: new Set() };
+      users.set(id, user);
+    }
     user.name = clean;
-    
-    // Обновляем имя в старых сообщениях (опционально)
+    user.sockets.add(socket.id);
+    socketUser.set(socket.id, id);
+    socket.join('lobby');
+
+    const chats = [chatFor(rooms.get('lobby'), id)];
     for (const room of rooms.values()) {
-      for (const msg of room.messages) {
-        if (msg.from === myId) msg.name = clean;
+      if (room.type === 'dm' && room.members.includes(id)) {
+        socket.join(room.id);
+        chats.push(chatFor(room, id));
       }
     }
 
-    // Сообщаем всем пользователям об обновлении списка
+    socket.emit('init', { me: { id: user.id, name: user.name, color: user.color, emoji: user.emoji }, users: onlineList(), chats });
+    io.emit('users', onlineList());
+  });
+
+  socket.on('dm:open', ({ targetId } = {}) => {
+    const myId = socketUser.get(socket.id);
+    const me = users.get(myId);
+    const target = users.get(targetId);
+    if (!me || !target || targetId === myId) return;
+
+    const key = dmKey(myId, targetId);
+    let roomId = dmIndex.get(key);
+    if (!roomId) {
+      roomId = 'dm_' + uid();
+      createRoom(roomId, 'dm', '', [myId, targetId]);
+      dmIndex.set(key, roomId);
+    }
+    const room = rooms.get(roomId);
+
+    socket.join(roomId);
+    for (const sid of target.sockets) { const s = io.sockets.sockets.get(sid); if (s) s.join(roomId); }
+
+    socket.emit('dm', { chat: chatFor(room, myId) });
+    for (const sid of target.sockets) { const s = io.sockets.sockets.get(sid); if (s) s.emit('dm', { chat: chatFor(room, targetId) }); }
+  });
+
+  socket.on('message', ({ roomId, text } = {}) => {
+    const myId = socketUser.get(socket.id);
+    const user = users.get(myId);
+    const room = rooms.get(roomId);
+    if (!user || !room || !socket.rooms.has(roomId)) return;
+
+    const clean = String(text || '').replace(/\s+$/, '').slice(0, 2000);
+    if (!clean.trim()) return;
+
+    const msg = { id: uid(), from: myId, name: user.name, color: user.color, emoji: user.emoji, text: clean, ts: Date.now() };
+    room.messages.push(msg);
+    if (room.messages.length > MAX_HISTORY) room.messages.shift();
+    io.to(roomId).emit('message', { roomId, msg });
+  });
+
+  socket.on('typing', ({ roomId } = {}) => {
+    const myId = socketUser.get(socket.id);
+    const user = users.get(myId);
+    if (!user || !rooms.has(roomId) || !socket.rooms.has(roomId)) return;
+    socket.to(roomId).emit('typing', { roomId, userId: myId, name: user.name });
+  });
+
+  socket.on('chat:delete', ({ roomId } = {}) => {
+    const myId = socketUser.get(socket.id);
+    const room = rooms.get(roomId);
+    if (!myId || !room || room.type === 'public') return;
+    room.messages = [];
+    io.to(roomId).emit('chat:cleared', { roomId });
+  });
+
+  socket.on('user:rename', ({ name } = {}) => {
+    const myId = socketUser.get(socket.id);
+    const user = users.get(myId);
+    if (!user) return;
+    const clean = String(name || '').trim().slice(0, 24);
+    if (!clean) return;
+    user.name = clean;
+    for (const room of rooms.values()) {
+      for (const msg of room.messages) { if (msg.from === myId) msg.name = clean; }
+    }
     io.emit('users', onlineList());
   });
 
   socket.on('user:find', ({ targetId } = {}) => {
     const myId = socketUser.get(socket.id);
     if (!myId) return;
-    
     const cleanId = String(targetId || '').trim();
     if (!cleanId || cleanId === myId) return;
-
     const target = users.get(cleanId);
     if (target) {
-      socket.emit('user:found', {
-        user: { 
-          id: target.id, 
-          name: target.name, 
-          color: target.color, 
-          emoji: target.emoji, 
-          online: isOnline(target) 
-        }
-      });
+      socket.emit('user:found', { user: { id: target.id, name: target.name, color: target.color, emoji: target.emoji, online: isOnline(target) } });
     } else {
       socket.emit('user:not_found', { targetId: cleanId });
     }
   });
 
-socket.on('typing', ({ roomId } = {}) => {
-const myId = socketUser.get(socket.id);
-const user = users.get(myId);
-if (!user || !rooms.has(roomId) || !socket.rooms.has(roomId)) return;
-socket.to(roomId).emit('typing', { roomId, userId: myId, name: user.name });
-});
-
-socket.on('chat:delete', ({ roomId } = {}) => {
-const myId = socketUser.get(socket.id);
-const room = rooms.get(roomId);
-if (!myId || !room) return;
-    
-    // Общий чат (лобби) удалять нельзя
-if (room.type === 'public') return;
-
-    // Очищаем историю сообщений
-room.messages = [];
-    
-    // Сообщаем всем участникам комнаты, что история очищена
-io.to(roomId).emit('chat:cleared', { roomId });
-});
-
-socket.on('disconnect', () => {
-const myId = socketUser.get(socket.id);
-socketUser.delete(socket.id);
-const user = users.get(myId);
-if (user) user.sockets.delete(socket.id);
-io.emit('users', onlineList());
-});
+  socket.on('disconnect', () => {
+    const myId = socketUser.get(socket.id);
+    socketUser.delete(socket.id);
+    const user = users.get(myId);
+    if (user) user.sockets.delete(socket.id);
+    io.emit('users', onlineList());
+  });
 });
 
 server.listen(PORT, () => {
-console.log("🐇 CrolChat запущен: http://localhost:" + PORT);
+  console.log("🐇 CrolChat запущен на порту " + PORT);
 });
