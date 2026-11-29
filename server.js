@@ -177,6 +177,29 @@ socket.on('user:rename', ({ name } = {}) => {
     io.emit('users', onlineList());
   });
 
+  socket.on('user:find', ({ targetId } = {}) => {
+    const myId = socketUser.get(socket.id);
+    if (!myId) return;
+    
+    const cleanId = String(targetId || '').trim();
+    if (!cleanId || cleanId === myId) return;
+
+    const target = users.get(cleanId);
+    if (target) {
+      socket.emit('user:found', {
+        user: { 
+          id: target.id, 
+          name: target.name, 
+          color: target.color, 
+          emoji: target.emoji, 
+          online: isOnline(target) 
+        }
+      });
+    } else {
+      socket.emit('user:not_found', { targetId: cleanId });
+    }
+  });
+
 socket.on('typing', ({ roomId } = {}) => {
 const myId = socketUser.get(socket.id);
 const user = users.get(myId);
