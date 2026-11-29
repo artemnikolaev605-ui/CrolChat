@@ -55,8 +55,6 @@
   .badge { flex-shrink: 0; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--accent); color: #04281d; font-size: 11px; font-weight: 700; display: grid; place-items: center; }
   
   .chat { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--panel); }
-  
-  /* Анимации для чата */
   .chat.closing { animation: slideOutRight 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
   @keyframes slideOutRight { to { transform: translateX(100%); opacity: 0; } }
   .chat.opening { animation: slideInRight 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
@@ -79,34 +77,28 @@
   .msg.own { align-self: flex-end; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #04281d; border-bottom-right-radius: 5px; font-weight: 500; }
   .msg.other { align-self: flex-start; background: var(--panel-2); border-bottom-left-radius: 5px; }
   .msg-author { font-size: 11px; font-weight: 700; margin-bottom: 3px; }
-  .msg .time { font-size: 10px; opacity: .55; margin-left: 8px; }
-   .msg-delete-btn { 
-    display: inline-block; 
-    margin-left: 8px; 
-    font-size: 13px; 
-    color: rgba(255, 255, 255, 0.4); 
-    cursor: pointer; 
-    transition: 0.2s; 
-    vertical-align: middle;
-  }
-   .msg-reply {
-    background: rgba(0,0,0,0.15); 
-    border-left: 3px solid var(--accent); 
-    padding: 6px 10px; 
-    border-radius: 6px; 
-    margin-bottom: 6px; 
-    font-size: 12px; 
-    cursor: pointer;
-  }
-  .msg.own .msg-reply { background: rgba(255,255,255,0.2); border-left-color: #04281d; }
-  .msg-reply-name { font-weight: bold; margin-bottom: 2px; }
-  .msg-reply-text { color: inherit; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .reply-btn { cursor: pointer; color: rgba(255,255,255,0.4); font-size: 14px; margin-left: 6px; vertical-align: middle; transition: 0.2s;}
+  .msg .time { font-size: 10px; opacity: .55; margin-left: 8px; display: inline-flex; align-items: center; }
+  
+  .msg-img { max-width: 100%; border-radius: 12px; margin-top: 4px; display: block; cursor: pointer; transition: 0.2s; }
+  .msg-img:hover { opacity: 0.9; }
+  .msg-audio { width: 100%; min-width: 220px; max-width: 300px; margin-top: 4px; display: block; outline: none; }
+  .empty-chat { margin: auto; text-align: center; color: var(--muted); font-size: 13.5px; }
+  
+  .msg-delete-btn { margin-left: 8px; color: rgba(255, 255, 255, 0.4); cursor: pointer; transition: 0.2s; font-weight: bold; }
+  .msg.own .msg-delete-btn { color: rgba(0, 0, 0, 0.4); }
+  .msg-delete-btn:hover { color: #ef4444; transform: scale(1.2); }
+  .msg.own .msg-delete-btn:hover { color: #7f1d1d; }
+  
+  .reply-btn { margin-left: 6px; color: rgba(255, 255, 255, 0.4); cursor: pointer; font-size: 14px; transition: 0.2s;}
   .msg.own .reply-btn { color: rgba(0,0,0,0.4); }
   .reply-btn:hover { color: var(--accent); transform: scale(1.2); }
   .msg.own .reply-btn:hover { color: #04281d; }
+  
+  .msg-reply { background: rgba(0,0,0,0.15); border-left: 3px solid var(--accent); padding: 6px 10px; border-radius: 6px; margin-bottom: 6px; font-size: 12px; cursor: pointer; }
+  .msg.own .msg-reply { background: rgba(255,255,255,0.2); border-left-color: #04281d; }
+  .msg-reply-name { font-weight: bold; margin-bottom: 2px; }
+  .msg-reply-text { color: inherit; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* Плашка ответа над полем ввода */
   .reply-preview { display: none; align-items: center; justify-content: space-between; padding: 10px 16px; background: var(--panel-2); border-top: 1px solid var(--border); font-size: 13px; }
   .reply-preview.open { display: flex; }
   .reply-preview-info { display: flex; flex-direction: column; border-left: 3px solid var(--accent); padding-left: 10px; flex: 1; min-width: 0; }
@@ -114,37 +106,19 @@
   .reply-preview-text { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .reply-cancel { cursor: pointer; color: var(--muted); font-size: 20px; padding-left: 10px; }
   .reply-cancel:hover { color: #ef4444; }
-  /* Для своих сообщений (на зеленом фоне) крестик должен быть темным */
-  .msg.own .msg-delete-btn { color: rgba(0, 0, 0, 0.4); }
-  .msg-delete-btn:hover { color: #ef4444; transform: scale(1.2); }
-  .msg.own .msg-delete-btn:hover { color: #7f1d1d; }
-  .msg-img { max-width: 100%; border-radius: 12px; margin-top: 4px; display: block; cursor: pointer; transition: 0.2s; }
-  .msg-img:hover { opacity: 0.9; }
-  .empty-chat { margin: auto; text-align: center; color: var(--muted); font-size: 13.5px; }
   
   .composer { display: flex; gap: 10px; padding: 14px 16px; border-top: 1px solid var(--border); background: rgba(255,255,255,.015); }
   .composer input[type="text"] { flex: 1; min-width: 0; padding: 13px 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 14px; outline: none; }
   .send-btn { flex: 0 0 48px; width: 48px; height: 48px; border: none; border-radius: 14px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #04281d; font-size: 18px; cursor: pointer; }
-  .attach-btn { flex: 0 0 48px; width: 48px; height: 48px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel-2); color: var(--muted); font-size: 20px; cursor: pointer; display: grid; place-items: center; }
-  .attach-btn:hover { background: #232d3d; color: var(--text); }
-  .mic-btn { flex: 0 0 48px; width: 48px; height: 48px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel-2); color: var(--muted); font-size: 20px; cursor: pointer; display: grid; place-items: center; }
-  .mic-btn:hover { background: #232d3d; color: var(--text); }
+  
+  .attach-btn, .mic-btn { flex: 0 0 48px; width: 48px; height: 48px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel-2); color: var(--muted); font-size: 20px; cursor: pointer; display: grid; place-items: center; }
+  .attach-btn:hover, .mic-btn:hover { background: #232d3d; color: var(--text); }
   .mic-btn.recording { background: #ef4444; color: white; border-color: #ef4444; animation: pulse 1s infinite; }
   @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
-  .msg-audio { width: 100%; min-width: 220px; max-width: 300px; margin-top: 4px; display: block; outline: none; }
   
-  .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(3,6,10,.75); backdrop-filter: blur(5px);
-    display: grid; place-items: center; padding: 20px; z-index: 50;
-    opacity: 0; visibility: hidden;
-    transition: opacity 0.25s ease, visibility 0.25s ease;
-  }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(3,6,10,.75); backdrop-filter: blur(5px); display: grid; place-items: center; padding: 20px; z-index: 50; opacity: 0; visibility: hidden; transition: opacity 0.25s ease, visibility 0.25s ease; }
   .modal-backdrop.open { opacity: 1; visibility: visible; }
-  .modal {
-    width: min(380px, 100%); background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 24px;
-    transform: translateY(15px) scale(0.95);
-    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  }
+  .modal { width: min(380px, 100%); background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 24px; transform: translateY(15px) scale(0.95); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
   .modal-backdrop.open .modal { transform: translateY(0) scale(1); }
   
   .modal h3 { font-size: 17px; margin-bottom: 6px; }
@@ -156,9 +130,8 @@
   .profile-id-box { display: flex; justify-content: space-between; align-items: center; background: var(--panel-2); padding: 12px; border-radius: 12px; border: 1px solid var(--border); font-family: monospace; font-size: 16px; letter-spacing: 1px; margin-bottom: 16px; }
   .copy-btn { background: transparent; border: 1px solid var(--accent); color: var(--accent); padding: 4px 8px; border-radius: 6px; cursor: pointer; font-size: 11px; }
   
-  /* Универсальный плавный эффект нажатия для всех кнопок */
-  .me-chip, .btn, .attach-btn, .back-btn, .delete-btn, .copy-btn, .send-btn, .find-wrap button { transition: transform 0.1s ease, background 0.2s ease, opacity 0.2s ease; }
-  .me-chip:active, .btn:active, .attach-btn:active, .back-btn:active, .delete-btn:active, .copy-btn:active, .send-btn:active, .find-wrap button:active { transform: scale(0.94); opacity: 0.8; }
+  .me-chip, .btn, .attach-btn, .mic-btn, .back-btn, .delete-btn, .copy-btn, .send-btn, .find-wrap button { transition: transform 0.1s ease, background 0.2s ease, opacity 0.2s ease; }
+  .me-chip:active, .btn:active, .attach-btn:active, .mic-btn:active, .back-btn:active, .delete-btn:active, .copy-btn:active, .send-btn:active, .find-wrap button:active { transform: scale(0.94); opacity: 0.8; }
 
   @media (max-width: 760px) {
     body { padding: 0; }
@@ -190,26 +163,22 @@
   <main class="chat" id="mainChat">
     <header class="chat-head" id="chatHead"></header>
     <div class="messages" id="messages"></div>
-       <div class="reply-preview" id="replyPreview">
+    
+    <div class="reply-preview" id="replyPreview">
       <div class="reply-preview-info">
         <div class="reply-preview-name" id="replyPreviewName">Имя</div>
         <div class="reply-preview-text" id="replyPreviewText">Текст...</div>
       </div>
       <div class="reply-cancel" id="replyCancelBtn">✕</div>
     </div>
+
     <form class="composer" id="composer">
       <input type="file" id="fileInput" accept="image/*" style="display: none;" />
       <button type="button" class="attach-btn" id="attachBtn" title="Прикрепить фото">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
-        </svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
       </button>
-           <button type="button" class="mic-btn" id="micBtn" title="Записать голосовое">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path>
-          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-          <line x1="12" y1="19" x2="12" y2="22"></line>
-        </svg>
+      <button type="button" class="mic-btn" id="micBtn" title="Записать голосовое">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
       </button>
       <input type="text" id="msgInput" placeholder="Написать сообщение…" autocomplete="off" maxlength="2000" />
       <button type="submit" class="send-btn">➤</button>
@@ -222,8 +191,8 @@
     <h3>Добро пожаловать в CrolChat 🐇</h3>
     <p>Придумайте ник и уникальный ID (до 10 символов).</p>
     <form id="nameForm">
-      <input id="nameInput" type="nickname" placeholder="Ваш ник (например, Пользователь)" maxlength="24" autocomplete="nickname" style="margin-bottom: 10px;" />
-      <input id="idInput" type="text" placeholder="Ваш ID (напр. user123)" maxlength="10" autocomplete="off" />
+      <input id="nameInput" type="nickname" placeholder="Ваш ник (например, Артем)" maxlength="24" autocomplete="nickname" style="margin-bottom: 10px;" />
+      <input id="idInput" type="text" placeholder="Ваш ID (напр. artem123)" maxlength="10" autocomplete="off" />
       <button type="submit" class="btn">Войти в чат</button>
     </form>
   </div>
@@ -259,8 +228,16 @@
   const app = $("app"), chatListEl = $("chatList"), chatHeadEl = $("chatHead"), messagesEl = $("messages"), composerEl = $("composer"), inputEl = $("msgInput"), searchEl = $("search"), nameModal = $("nameModal"), nameInput = $("nameInput"), meChip = $("meChip"), connDot = $("connDot");
   const LOBBY_ID = "lobby";
   let me = null; const rooms = new Map(); let currentRoomId = null; let onlineUsers = []; let filter = ""; let greeted = false;
-   let replyToMsg = null;
   const typingRooms = new Map(); const typingTimers = new Map(); let lastTypingSent = 0;
+  let replyToMsg = null;
+
+  let audioCtx = null;
+  function initAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  document.addEventListener('click', initAudio);
+  document.addEventListener('keydown', initAudio);
 
   function getUid() { let id = localStorage.getItem("crolchat_uid"); return id || null; }
   let MY_UID = getUid();
@@ -273,24 +250,17 @@
   function greet(name) { if (greeted) return; greeted = true; localStorage.setItem("crolchat_name", name); socket.emit("hello", { uid: MY_UID, name }); }
 
   socket.on("connect", () => { 
-    greeted = false; 
-    connDot.classList.add("on"); 
+    greeted = false; connDot.classList.add("on"); 
     const saved = localStorage.getItem("crolchat_name"); 
     const savedId = localStorage.getItem("crolchat_uid");
-    if (saved && savedId) {
-      MY_UID = savedId;
-      greet(saved); 
-    }
+    if (saved && savedId) { MY_UID = savedId; greet(saved); }
   });
-  
   socket.on("disconnect", () => { greeted = false; connDot.classList.remove("on"); });
 
   socket.on("init", ({ me: u, users, chats }) => {
     me = u; onlineUsers = users; rooms.clear();
     for (const c of chats) { rooms.set(c.id, { id: c.id, type: c.type, name: c.name, peer: c.peer || null, emoji: c.emoji, color: c.color, online: c.online !== undefined ? c.online : true, messages: c.messages || [], unread: 0 }); }
-    
     meChip.textContent = u.emoji + "  " + u.name;
-    
     if (!currentRoomId || !rooms.has(currentRoomId)) currentRoomId = LOBBY_ID;
     app.classList.remove("show-list"); renderAll();
   });
@@ -318,28 +288,37 @@
 
     if (!me || msg.from !== me.id) {
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const now = ctx.currentTime;
-        const playNote = (freq, startTime, duration) => {
-          const osc = ctx.createOscillator(); const gainNode = ctx.createGain();
-          osc.type = 'sine'; osc.frequency.setValueAtTime(freq, startTime);
-          gainNode.gain.setValueAtTime(0, startTime); gainNode.gain.linearRampToValueAtTime(0.3, startTime + 0.02); gainNode.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
-          osc.connect(gainNode); gainNode.connect(ctx.destination);
-          osc.start(startTime); osc.stop(startTime + duration);
-        };
-        playNote(1046.50, now, 0.4); playNote(1318.51, now + 0.1, 0.5);
+        if (audioCtx && audioCtx.state === 'running') {
+          const now = audioCtx.currentTime;
+          const playNote = (freq, startTime, duration) => {
+            const osc = audioCtx.createOscillator(); const gainNode = audioCtx.createGain();
+            osc.type = 'sine'; osc.frequency.setValueAtTime(freq, startTime);
+            gainNode.gain.setValueAtTime(0, startTime); gainNode.gain.linearRampToValueAtTime(0.3, startTime + 0.02); gainNode.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+            osc.connect(gainNode); gainNode.connect(audioCtx.destination);
+            osc.start(startTime); osc.stop(startTime + duration);
+          };
+          playNote(1046.50, now, 0.4); playNote(1318.51, now + 0.1, 0.5);
+        }
       } catch (e) { console.log("Звук заблокирован"); }
 
       if (document.hidden) {
         if ("Notification" in window && Notification.permission === "granted") {
-          new Notification("CrolChat", { body: msg.name + ": " + (msg.text || "📷 Фото"), icon: "/icon-512.png" });
+          new Notification("CrolChat", { body: msg.name + ": " + (msg.text || "📷 Медиа"), icon: "/icon-512.png" });
         }
         document.title = "🔔 Новое сообщение — CrolChat";
       }
     }
-
     if (roomId === currentRoomId) { renderMessages(); renderHeader(); renderChatList(); }
     else { room.unread = (room.unread || 0) + 1; renderChatList(); }
+  });
+
+  socket.on("message:deleted", ({ roomId, msgId }) => {
+    const room = rooms.get(roomId);
+    if (room) {
+      room.messages = room.messages.filter(m => m.id !== msgId);
+      if (roomId === currentRoomId) renderMessages();
+      renderChatList();
+    }
   });
 
   socket.on("typing", ({ roomId, name }) => {
@@ -348,19 +327,7 @@
     typingTimers.set(roomId, setTimeout(() => { typingRooms.delete(roomId); if (roomId === currentRoomId) { renderHeader(); renderMessages(); } }, 2600));
     if (roomId === currentRoomId) { renderHeader(); renderMessages(); }
   });
-  socket.on("message:deleted", ({ roomId, msgId }) => {
-    const room = rooms.get(roomId);
-    if (room) {
-      // Удаляем сообщение из памяти
-      room.messages = room.messages.filter(m => m.id !== msgId);
-      
-      // Если мы сейчас в этом чате — перерисовываем сообщения
-      if (roomId === currentRoomId) renderMessages();
-      
-      // Обновляем превью в списке чатов (вдруг мы удалили последнее)
-      renderChatList();
-    }
-  });
+
   socket.on("chat:cleared", ({ roomId }) => { const room = rooms.get(roomId); if (room) { room.messages = []; if (roomId === currentRoomId) renderMessages(); renderChatList(); } });
   socket.on("user:found", ({ user }) => { $("findIdInput").value = ""; openDmWith(user.id); });
   socket.on("user:not_found", ({ targetId }) => { alert("Пользователь с ID " + targetId + " не найден."); });
@@ -370,38 +337,31 @@
     const room = rooms.get(id); if (!room) return; 
     currentRoomId = id; room.unread = 0; 
     
+    replyToMsg = null; $("replyPreview").classList.remove("open");
+
     if (window.innerWidth <= 760 && app.classList.contains("show-list")) {
       app.classList.remove("show-list");
-      const chatEl = $("mainChat");
-      chatEl.classList.add("opening");
+      const chatEl = $("mainChat"); chatEl.classList.add("opening");
       setTimeout(() => chatEl.classList.remove("opening"), 300);
-    } else {
-      app.classList.remove("show-list");
-    }
+    } else { app.classList.remove("show-list"); }
     
-    renderAll(); 
-    scrollBottom(); 
-    const msgs = $("messages");
-    msgs.style.animation = 'none'; msgs.offsetHeight; msgs.style.animation = null; 
+    renderAll(); scrollBottom(); 
+    const msgs = $("messages"); msgs.style.animation = 'none'; msgs.offsetHeight; msgs.style.animation = null; 
     if (window.innerWidth > 760) inputEl.focus();
   }
 
   function openDmWith(userId) { for (const r of rooms.values()) { if (r.type === "dm" && r.peer === userId) { selectRoom(r.id); return; } } socket.emit("dm:open", { targetId: userId }); }
-  
   function deleteChat(id) {
-    const room = rooms.get(id);
-    if (!room || room.type === "public") return;
+    const room = rooms.get(id); if (!room || room.type === "public") return;
     if (!confirm("Удалить этот чат? История очистится и у собеседника.")) return;
-    socket.emit("chat:delete", { roomId: id });
-    rooms.delete(id); if (currentRoomId === id) currentRoomId = LOBBY_ID; renderAll();
+    socket.emit("chat:delete", { roomId: id }); rooms.delete(id); if (currentRoomId === id) currentRoomId = LOBBY_ID; renderAll();
   }
 
   function renderHeader() {
     chatHeadEl.innerHTML = ""; const room = rooms.get(currentRoomId); if (!room) return;
     const back = document.createElement("button"); back.className = "back-btn"; back.textContent = "‹"; 
     back.addEventListener("click", () => {
-      const chatEl = $("mainChat");
-      chatEl.classList.add("closing");
+      const chatEl = $("mainChat"); chatEl.classList.add("closing");
       setTimeout(() => { chatEl.classList.remove("closing"); app.classList.add("show-list"); }, 280);
     });
     
@@ -454,58 +414,35 @@
   function msgEl(m, room) {
     const own = me && m.from === me.id; 
     const el = document.createElement("div"); el.className = "msg " + (own ? "own" : "other");
+    
     if (!own && room.type === "public") { const author = document.createElement("div"); author.className = "msg-author"; author.style.color = m.color; author.textContent = m.name; el.appendChild(author); }
-        // Отрисовка ответа (цитаты), если оно есть
+    
     if (m.replyTo) {
-      const replyDiv = document.createElement("div");
-      replyDiv.className = "msg-reply";
-      const replyName = document.createElement("div");
-      replyName.className = "msg-reply-name";
-      replyName.textContent = m.replyTo.name;
-      const replyText = document.createElement("div");
-      replyText.className = "msg-reply-text";
-      replyText.textContent = m.replyTo.text || (m.replyTo.image ? "📷 Фото" : "🎤 Голосовое");
-      replyDiv.append(replyName, replyText);
-      el.appendChild(replyDiv);
+      const replyDiv = document.createElement("div"); replyDiv.className = "msg-reply";
+      const replyName = document.createElement("div"); replyName.className = "msg-reply-name"; replyName.textContent = m.replyTo.name;
+      const replyText = document.createElement("div"); replyText.className = "msg-reply-text"; replyText.textContent = m.replyTo.text || (m.replyTo.image ? "📷 Фото" : "🎤 Голосовое");
+      replyDiv.append(replyName, replyText); el.appendChild(replyDiv);
     }
+    
     if (m.image) {
       const img = document.createElement("img"); img.src = m.image; img.className = "msg-img";
       img.addEventListener("click", () => window.open(m.image, "_blank")); el.appendChild(img);
     } 
-       if (m.audio) {
-      const audioEl = document.createElement("audio");
-      audioEl.src = m.audio;
-      audioEl.controls = true;
-      audioEl.className = "msg-audio";
-      el.appendChild(audioEl);
+    if (m.audio) {
+      const audioEl = document.createElement("audio"); audioEl.src = m.audio; audioEl.controls = true; audioEl.className = "msg-audio";
+      audioEl.onerror = () => { audioEl.outerHTML = "<i>⚠️ Ошибка воспроизведения</i>"; }; el.appendChild(audioEl);
     }
-    if (m.text) {
-      const text = document.createElement("span"); text.textContent = m.text; el.appendChild(text);
-    }
-        // 4. Время и кнопка удаления
-    const time = document.createElement("span"); 
-    time.className = "time"; 
-    time.textContent = fmtTime(m.ts); 
+    if (m.text) { const text = document.createElement("span"); text.textContent = m.text; el.appendChild(text); }
     
-    // Если это наше сообщение — добавляем крестик
+    const time = document.createElement("span"); time.className = "time"; time.textContent = fmtTime(m.ts);
+    
     if (own) {
-      const delBtn = document.createElement("span");
-      delBtn.className = "msg-delete-btn";
-      delBtn.innerHTML = "✕";
-      delBtn.title = "Удалить сообщение";
-      delBtn.addEventListener("click", (e) => {
-        e.stopPropagation(); // Чтобы не срабатывали другие клики
-        if (confirm("Удалить это сообщение?")) {
-          socket.emit("message:delete", { roomId: room.id, msgId: m.id });
-        }
-      });
+      const delBtn = document.createElement("span"); delBtn.className = "msg-delete-btn"; delBtn.innerHTML = "✕"; delBtn.title = "Удалить";
+      delBtn.addEventListener("click", (e) => { e.stopPropagation(); if (confirm("Удалить это сообщение?")) socket.emit("message:delete", { roomId: room.id, msgId: m.id }); });
       time.appendChild(delBtn);
     }
-        // Кнопка ответа
-    const replyBtn = document.createElement("span");
-    replyBtn.className = "reply-btn";
-    replyBtn.innerHTML = "↩";
-    replyBtn.title = "Ответить";
+    
+    const replyBtn = document.createElement("span"); replyBtn.className = "reply-btn"; replyBtn.innerHTML = "↩"; replyBtn.title = "Ответить";
     replyBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       replyToMsg = { id: m.id, name: m.name, text: m.text, image: m.image, audio: m.audio };
@@ -515,8 +452,8 @@
       inputEl.focus();
     });
     time.appendChild(replyBtn);
-    el.appendChild(time);  
-    return el;
+    
+    el.appendChild(time); return el;
   }
 
   function typingEl() { const el = document.createElement("div"); el.className = "msg other typing"; for (let i = 0; i < 3; i++) { const d = document.createElement("span"); d.className = "typing-dot"; el.appendChild(d); } return el; }
@@ -529,8 +466,7 @@
       reader.onload = (e) => {
         const img = new Image(); img.src = e.target.result;
         img.onload = () => {
-          const canvas = document.createElement("canvas");
-          const MAX_WIDTH = 800; const scale = MAX_WIDTH / img.width;
+          const canvas = document.createElement("canvas"); const MAX_WIDTH = 800; const scale = MAX_WIDTH / img.width;
           canvas.width = MAX_WIDTH; canvas.height = img.height * scale;
           const ctx = canvas.getContext("2d"); ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
           resolve(canvas.toDataURL("image/jpeg", 0.7)); 
@@ -539,121 +475,69 @@
     });
   }
 
-  composerEl.addEventListener("submit", e => { e.preventDefault(); const text = inputEl.value.trim(); if (!text || !currentRoomId) return;     socket.emit("message", { roomId: currentRoomId, text, replyTo: replyToMsg }); 
-    inputEl.value = ""; 
-    replyToMsg = null; 
-    $("replyPreview").classList.remove("open");
-    inputEl.focus(); inputEl.value = ""; inputEl.focus(); });
+  composerEl.addEventListener("submit", e => { 
+    e.preventDefault(); const text = inputEl.value.trim(); if (!text || !currentRoomId) return; 
+    socket.emit("message", { roomId: currentRoomId, text, replyTo: replyToMsg }); 
+    inputEl.value = ""; replyToMsg = null; $("replyPreview").classList.remove("open"); inputEl.focus(); 
+  });
+  
   inputEl.addEventListener("input", () => { if (!currentRoomId) return; const t = Date.now(); if (t - lastTypingSent > 1500) { lastTypingSent = t; socket.emit("typing", { roomId: currentRoomId }); } });
   searchEl.addEventListener("input", () => { filter = searchEl.value.trim(); renderChatList(); });
-  // --- ЛОГИКА ГОЛОСОВЫХ СООБЩЕНИЙ ---
-  let mediaRecorder;
-  let audioChunks = [];
-  let isRecording = false;
-  let recordTimeout;
 
+  let mediaRecorder; let audioChunks = []; let isRecording = false; let recordTimeout;
   $("micBtn").addEventListener("click", async () => {
     if (!currentRoomId) return;
-
-    if (isRecording) {
-      // Останавливаем запись (идет отправка)
-      mediaRecorder.stop();
-      return;
-    }
-
+    if (isRecording) { mediaRecorder.stop(); return; }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      mediaRecorder = new MediaRecorder(stream);
-      audioChunks = [];
-      
-      mediaRecorder.addEventListener("dataavailable", event => {
-        audioChunks.push(event.data);
-      });
-
+      mediaRecorder = new MediaRecorder(stream); audioChunks = [];
+      mediaRecorder.addEventListener("dataavailable", event => { audioChunks.push(event.data); });
       mediaRecorder.addEventListener("stop", () => {
-        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
-        const reader = new FileReader();
-        reader.readAsDataURL(audioBlob);
-        reader.onloadend = () => {
-          const base64Audio = reader.result;
-                    socket.emit("message", { roomId: currentRoomId, text: "", audio: base64Audio, replyTo: replyToMsg });
-          replyToMsg = null; 
-          $("replyPreview").classList.remove("open");
-        };
-        
-        // Очищаем ресурсы
+        const mimeType = mediaRecorder.mimeType || 'audio/webm';
+        const audioBlob = new Blob(audioChunks, { type: mimeType });
+        const reader = new FileReader(); reader.readAsDataURL(audioBlob);
+        reader.onloadend = () => { socket.emit("message", { roomId: currentRoomId, text: "", audio: reader.result, replyTo: replyToMsg }); replyToMsg = null; $("replyPreview").classList.remove("open"); };
         stream.getTracks().forEach(track => track.stop());
-        isRecording = false;
-        $("micBtn").classList.remove("recording");
-        $("msgInput").placeholder = "Написать сообщение…";
-        $("msgInput").disabled = false;
-        clearTimeout(recordTimeout);
+        isRecording = false; $("micBtn").classList.remove("recording"); $("msgInput").placeholder = "Написать сообщение…"; $("msgInput").disabled = false; clearTimeout(recordTimeout);
       });
-
-      mediaRecorder.start();
-      isRecording = true;
-      
-      // Меняем интерфейс на время записи
-      $("micBtn").classList.add("recording");
-      $("msgInput").placeholder = "Идет запись... (нажмите еще раз, чтобы отправить)";
-      $("msgInput").disabled = true;
-
-      // Автоматическая остановка через 60 секунд, чтобы не перегрузить сервер
-      recordTimeout = setTimeout(() => {
-        if (isRecording) mediaRecorder.stop();
-      }, 60000);
-
-    } catch (err) {
-      alert("Нет доступа к микрофону. Разрешите его в настройках браузера.");
-    }
+      mediaRecorder.start(); isRecording = true;
+      $("micBtn").classList.add("recording"); $("msgInput").placeholder = "Идет запись... (нажмите еще раз, чтобы отправить)"; $("msgInput").disabled = true;
+      recordTimeout = setTimeout(() => { if (isRecording) mediaRecorder.stop(); }, 60000);
+    } catch (err) { alert("Нет доступа к микрофону."); }
   });
-  // ----------------------------------
+
   $("attachBtn").addEventListener("click", () => $("fileInput").click());
   $("fileInput").addEventListener("change", async (e) => {
     const file = e.target.files[0]; if (!file || !currentRoomId) return;
     inputEl.placeholder = "Сжатие фото..."; inputEl.disabled = true;
     try {
       const base64Image = await compressImage(file);
-            socket.emit("message", { roomId: currentRoomId, text: "", image: base64Image, replyTo: replyToMsg });
-      replyToMsg = null; 
-      $("replyPreview").classList.remove("open");
+      socket.emit("message", { roomId: currentRoomId, text: "", image: base64Image, replyTo: replyToMsg });
+      replyToMsg = null; $("replyPreview").classList.remove("open");
     } catch (err) { alert("Ошибка при обработке фото"); } finally {
       inputEl.placeholder = "Написать сообщение…"; inputEl.disabled = false; $("fileInput").value = "";
     }
   });
 
-    $("nameForm").addEventListener("submit", e => { 
-    e.preventDefault(); 
-    if ("Notification" in window) { Notification.requestPermission(); } 
-    
+  $("replyCancelBtn").addEventListener("click", () => { replyToMsg = null; $("replyPreview").classList.remove("open"); });
+
+  $("nameForm").addEventListener("submit", e => { 
+    e.preventDefault(); if ("Notification" in window) { Notification.requestPermission(); } 
     const name = nameInput.value.trim(); 
     const customId = $("idInput").value.trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 10);
-    
     if (!name) { nameInput.focus(); return; }
     if (!customId) { alert("Придумайте ID (английские буквы и цифры)"); $("idInput").focus(); return; }
 
-    // Меняем кнопку на время проверки
-    const btn = e.target.querySelector('button[type="submit"]');
-    const originalText = btn.textContent;
-    btn.textContent = "Проверка...";
-    btn.disabled = true;
+    const btn = e.target.querySelector('button[type="submit"]'); const originalText = btn.textContent;
+    btn.textContent = "Проверка..."; btn.disabled = true;
 
-    // Отправляем запрос на сервер: свободен ли ID?
     socket.emit("check_id", { id: customId }, (res) => {
-      // Возвращаем кнопку в исходное состояние
-      btn.textContent = originalText;
-      btn.disabled = false;
-      
+      btn.textContent = originalText; btn.disabled = false;
       if (res.success) {
-        // Если свободен — заходим
-        MY_UID = customId;
-        localStorage.setItem("crolchat_uid", MY_UID);
-        nameModal.classList.remove("open"); 
-        greet(name); 
+        MY_UID = customId; localStorage.setItem("crolchat_uid", MY_UID);
+        nameModal.classList.remove("open"); greet(name); 
       } else {
-        // Если занят — показываем ошибку
-        alert(res.message);
-        $("idInput").focus();
+        alert(res.message); $("idInput").focus();
       }
     });
   });
@@ -666,34 +550,21 @@
 
   $("findIdBtn").addEventListener("click", () => { const id = $("findIdInput").value.trim(); if (id) socket.emit("user:find", { targetId: id }); });
   $("findIdInput").addEventListener("keydown", e => { if (e.key === "Enter") $("findIdBtn").click(); });
-  
   $("closeProfile").addEventListener("click", () => $("profileModal").classList.remove("open"));
-  
   $("copyIdBtn").addEventListener("click", () => { navigator.clipboard.writeText(me.id).then(() => { $("copyIdBtn").textContent = "Скопировано!"; setTimeout(() => $("copyIdBtn").textContent = "Копировать", 2000); }); });
   
   $("changeNameBtn").addEventListener("click", () => { 
     const newName = prompt("Введите новый ник:", me.name); 
     if (newName && newName.trim()) { 
-      const trimmedName = newName.trim();
-      socket.emit("user:rename", { name: trimmedName }); 
-      localStorage.setItem("crolchat_name", trimmedName);
-      me.name = trimmedName; meChip.textContent = me.emoji + "  " + trimmedName;
+      const trimmedName = newName.trim(); socket.emit("user:rename", { name: trimmedName }); 
+      localStorage.setItem("crolchat_name", trimmedName); me.name = trimmedName; meChip.textContent = me.emoji + "  " + trimmedName;
       $("profileModal").classList.remove("open"); 
     } 
   });
 
-  $("logoutBtn").addEventListener("click", () => {
-    if (confirm("Выйти из аккаунта? Все данные будут удалены.")) {
-      localStorage.clear();
-      location.reload();
-    }
-  });
-  $("replyCancelBtn").addEventListener("click", () => {
-    replyToMsg = null;
-    $("replyPreview").classList.remove("open");
-  });
-  const savedName = localStorage.getItem("crolchat_name");
-  const savedId = localStorage.getItem("crolchat_uid");
+  $("logoutBtn").addEventListener("click", () => { if (confirm("Выйти из аккаунта? Все данные будут удалены.")) { localStorage.clear(); location.reload(); } });
+
+  const savedName = localStorage.getItem("crolchat_name"); const savedId = localStorage.getItem("crolchat_uid");
   if (savedName && savedId) { nameModal.classList.remove("open"); } else { nameModal.classList.add("open"); setTimeout(() => nameInput.focus(), 100); }
 })();
 </script>
