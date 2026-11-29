@@ -13,7 +13,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 const MAX_HISTORY = 200;
 const COLORS = ['#f472b6','#60a5fa','#34d399','#fbbf24','#a78bfa','#fb7185','#22d3ee'];
-const EMOJIS = ['🙂','😎','🦊','🐼','🐸','🦉','🐨','🐙'];
+const EMOJIS = ['🐰'];
 
 const users = new Map();      
 const socketUser = new Map(); 
