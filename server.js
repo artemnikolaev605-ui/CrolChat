@@ -79,7 +79,19 @@ io.on('connection', socket => {
     socket.emit('init', { me: { id: user.id, name: user.name, color: user.color, emoji: user.emoji }, users: onlineList(), chats });
     io.emit('users', onlineList());
   });
-
+  // Проверка, свободен ли ID при регистрации
+  socket.on('check_id', ({ id }, callback) => {
+    const cleanId = String(id || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 10);
+    if (!cleanId) return callback({ success: false, message: 'Некорректный ID' });
+    
+    const user = users.get(cleanId);
+    // Если пользователь с таким ID существует и он сейчас в сети (у него есть активные сокеты) — запрещаем
+    if (user && user.sockets.size > 0) {
+      callback({ success: false, message: 'Этот ID уже занят другим пользователем. Придумайте другой.' });
+    } else {
+      callback({ success: true });
+    }
+  });
   socket.on('dm:open', ({ targetId } = {}) => {
     const myId = socketUser.get(socket.id);
     const me = users.get(myId);
