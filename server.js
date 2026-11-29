@@ -156,6 +156,27 @@ if (room.messages.length > MAX_HISTORY) room.messages.shift();
 io.to(roomId).emit('message', { roomId, msg });
 });
 
+socket.on('user:rename', ({ name } = {}) => {
+    const myId = socketUser.get(socket.id);
+    const user = users.get(myId);
+    if (!user) return;
+
+    const clean = String(name || '').trim().slice(0, 24);
+    if (!clean) return;
+
+    user.name = clean;
+    
+    // Обновляем имя в старых сообщениях (опционально)
+    for (const room of rooms.values()) {
+      for (const msg of room.messages) {
+        if (msg.from === myId) msg.name = clean;
+      }
+    }
+
+    // Сообщаем всем пользователям об обновлении списка
+    io.emit('users', onlineList());
+  });
+
 socket.on('typing', ({ roomId } = {}) => {
 const myId = socketUser.get(socket.id);
 const user = users.get(myId);
