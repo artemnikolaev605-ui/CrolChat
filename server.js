@@ -163,6 +163,21 @@ if (!user || !rooms.has(roomId) || !socket.rooms.has(roomId)) return;
 socket.to(roomId).emit('typing', { roomId, userId: myId, name: user.name });
 });
 
+socket.on('chat:delete', ({ roomId } = {}) => {
+const myId = socketUser.get(socket.id);
+const room = rooms.get(roomId);
+if (!myId || !room) return;
+    
+    // Общий чат (лобби) удалять нельзя
+if (room.type === 'public') return;
+
+    // Очищаем историю сообщений
+room.messages = [];
+    
+    // Сообщаем всем участникам комнаты, что история очищена
+io.to(roomId).emit('chat:cleared', { roomId });
+});
+
 socket.on('disconnect', () => {
 const myId = socketUser.get(socket.id);
 socketUser.delete(socket.id);
