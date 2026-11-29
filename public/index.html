@@ -350,8 +350,24 @@
   $("findIdInput").addEventListener("keydown", e => { if (e.key === "Enter") $("findIdBtn").click(); });
   $("closeProfile").addEventListener("click", () => $("profileModal").classList.remove("open"));
   $("copyIdBtn").addEventListener("click", () => { navigator.clipboard.writeText(me.id).then(() => { $("copyIdBtn").textContent = "Скопировано!"; setTimeout(() => $("copyIdBtn").textContent = "Копировать", 2000); }); });
-  $("changeNameBtn").addEventListener("click", () => { const newName = prompt("Введите новый ник:", me.name); if (newName && newName.trim()) { socket.emit("user:rename", { name: newName.trim() }); $("profileModal").classList.remove("open"); } });
-
+    $("changeNameBtn").addEventListener("click", () => { 
+    const newName = prompt("Введите новый ник:", me.name); 
+    if (newName && newName.trim()) { 
+      const trimmedName = newName.trim();
+      
+      // 1. Отправляем на сервер
+      socket.emit("user:rename", { name: trimmedName }); 
+      
+      // 2. Сохраняем в память браузера, чтобы при перезагрузке не вернулся старый ник
+      localStorage.setItem("crolchat_name", trimmedName);
+      
+      // 3. Мгновенно обновляем интерфейс
+      me.name = trimmedName;
+      meChip.textContent = me.emoji + "  " + trimmedName;
+      
+      $("profileModal").classList.remove("open"); 
+    } 
+  });
   const savedName = localStorage.getItem("crolchat_name");
   if (savedName) { nameModal.classList.remove("open"); } else { nameModal.classList.add("open"); setTimeout(() => nameInput.focus(), 100); }
 })();
