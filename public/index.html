@@ -176,9 +176,10 @@
 <div class="modal-backdrop" id="nameModal">
   <div class="modal">
     <h3>Добро пожаловать в CrolChat 🐇</h3>
-    <p>Введите имя, под которым вас увидят другие.</p>
+    <p>Придумайте ник и уникальный ID (до 10 символов).</p>
     <form id="nameForm">
-      <input id="nameInput" type="nickname" placeholder="Ваше имя" maxlength="24" autocomplete="nickname" />
+      <input id="nameInput" type="nickname" placeholder="Ваш ник (например, Артем)" maxlength="24" autocomplete="nickname" style="margin-bottom: 10px;" />
+      <input id="idInput" type="text" placeholder="Ваш ID (напр. artem123)" maxlength="10" autocomplete="off" />
       <button type="submit" class="btn">Войти в чат</button>
     </form>
   </div>
@@ -216,7 +217,7 @@
   const typingRooms = new Map(); const typingTimers = new Map(); let lastTypingSent = 0;
 
   function getUid() { let id = localStorage.getItem("crolchat_uid"); if (!id) { id = "u" + Math.random().toString(36).slice(2, 12); localStorage.setItem("crolchat_uid", id); } return id; }
-  const MY_UID = getUid();
+  let MY_UID = getUid();
   
   const fmtTime = ts => new Date(ts).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
   const lastTs = r => (r.messages.length ? r.messages[r.messages.length - 1].ts : 0);
@@ -225,7 +226,17 @@
   function statusDot(on) { const s = document.createElement("span"); s.className = "status-dot" + (on ? " on" : ""); return s; }
   function greet(name) { if (greeted) return; greeted = true; localStorage.setItem("crolchat_name", name); socket.emit("hello", { uid: MY_UID, name }); }
 
-  socket.on("connect", () => { greeted = false; connDot.classList.add("on"); const saved = localStorage.getItem("crolchat_name"); if (saved) greet(saved); });
+    socket.on("connect", () => { 
+    greeted = false; 
+    connDot.classList.add("on"); 
+    
+    // Если ID уже сохранен в браузере, обновляем его
+    const savedId = localStorage.getItem("crolchat_uid");
+    if (savedId) MY_UID = savedId;
+    
+    const saved = localStorage.getItem("crolchat_name"); 
+    if (saved) greet(saved); 
+  });
   socket.on("disconnect", () => { greeted = false; connDot.classList.remove("on"); });
 
   socket.on("init", ({ me: u, users, chats }) => {
@@ -442,12 +453,23 @@
     }
   });
 
-  $("nameForm").addEventListener("submit", e => { e.preventDefault(); if ("Notification" in window) { Notification.requestPermission(); } const name = nameInput.value.trim(); if (!name) { nameInput.focus(); return; } nameModal.classList.remove("open"); greet(name); });
+    $("nameForm").addEventListener("submit", e => { 
+    e.preventDefault(); 
+    if ("Notification" in window) { Notification.requestPermission(); } 
+    
+    const name = nameInput.value.trim(); 
+    // Берем ID, убираем пробелы и запрещенные символы
+    const customId = $("idInput").value.trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 10);
+    
+    if (!name) { nameInput.focus(); return; }
+    if (!customId) { alert("Придумайте ID (английские буквы и цифры)"); $("idInput").focus(); return; }
 
-  meChip.addEventListener("click", () => {
-    if (!me) return;
-    $("profAvatar").textContent = me.emoji; $("profAvatar").style.background = me.color + "30"; $("profAvatar").style.color = me.color;
-    $("profName").textContent = me.name; $("profId").textContent = me.id; $("profileModal").classList.add("open");
+    // Сохраняем ID в память браузера
+    MY_UID = customId;
+    localStorage.setItem("crolchat_uid", MY_UID);
+    
+    nameModal.classList.remove("open"); 
+    greet(name); 
   });
 
   $("findIdBtn").addEventListener("click", () => { const id = $("findIdInput").value.trim(); if (id) socket.emit("user:find", { targetId: id }); });
