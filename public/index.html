@@ -137,11 +137,45 @@
     me = u; onlineUsers = users; rooms.clear();
     for (const c of chats) { rooms.set(c.id, { id: c.id, type: c.type, name: c.name, peer: c.peer || null, emoji: c.emoji, color: c.color, online: c.online !== undefined ? c.online : true, messages: c.messages || [], unread: 0 }); }
     meChip.textContent = u.emoji + "  " + u.name;
+    meChip.style.cursor = "pointer";
+    meChip.title = "Нажмите, чтобы сменить ник";
+    
+    // Удаляем старый обработчик, если он был, и добавляем новый
+    const newChip = meChip.cloneNode(true);
+    meChip.parentNode.replaceChild(newChip, meChip);
+    newChip.addEventListener("click", () => {
+      const newName = prompt("Введите новый ник:", me.name);
+      if (newName && newName.trim().length > 0) {
+        socket.emit("user:rename", { name: newName.trim() });
+      }
+    });
     if (!currentRoomId || !rooms.has(currentRoomId)) currentRoomId = LOBBY_ID;
     app.classList.remove("show-list"); renderAll();
   });
   
-  socket.on("users", users => { onlineUsers = users; const ids = new Set(users.map(u => u.id)); for (const r of rooms.values()) { if (r.type === "dm") r.online = ids.has(r.peer); } renderAll(); });
+    socket.on("users", users => {
+    onlineUsers = users;
+    const ids = new Set(users.map(u => u.id));
+
+    // Обновляем свой ник, если он изменился
+    if (me) {
+      const meNow = users.find(u => u.id === me.id);
+      if (meNow && meNow.name !== me.name) {
+        me.name = meNow.name;
+        document.getElementById("meChip").textContent = me.emoji + "  " + me.name;
+      }
+    }
+
+    // Обновляем ники собеседников в личных чатах
+    for (const r of rooms.values()) {
+      if (r.type === "dm") {
+        r.online = ids.has(r.peer);
+        const peer = users.find(u => u.id === r.peer);
+        if (peer) r.name = peer.name;
+      }
+    }
+    renderAll();
+  });
   socket.on("dm", ({ chat }) => { rooms.set(chat.id, { id: chat.id, type: chat.type, name: chat.name, peer: chat.peer, emoji: chat.emoji, color: chat.color, online: chat.online, messages: chat.messages || [], unread: 0 }); selectRoom(chat.id); });
   
   socket.on("message", ({ roomId, msg }) => {
