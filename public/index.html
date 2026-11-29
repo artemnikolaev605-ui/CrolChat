@@ -51,6 +51,8 @@
   .head-name { font-size: 15px; font-weight: 600; }
   .head-status { font-size: 12px; color: var(--muted); }
   .head-status.online { color: var(--accent); }
+  .delete-btn { margin-left: auto; background: transparent; border: none; color: var(--muted); font-size: 18px; cursor: pointer; transition: 0.2s; }
+  .delete-btn:hover { color: #ef4444; transform: scale(1.1); }
   .messages { flex: 1; min-height: 0; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 8px; }
   .msg { max-width: min(72%, 540px); padding: 9px 13px; border-radius: 16px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
   .msg.own { align-self: flex-end; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #04281d; border-bottom-right-radius: 5px; font-weight: 500; }
@@ -143,7 +145,18 @@
   socket.on("dm", ({ chat }) => { rooms.set(chat.id, { id: chat.id, type: chat.type, name: chat.name, peer: chat.peer, emoji: chat.emoji, color: chat.color, online: chat.online, messages: chat.messages || [], unread: 0 }); selectRoom(chat.id); });
   
   socket.on("message", ({ roomId, msg }) => {
-    const room = rooms.get(roomId); if (!room) return;
+    // Если чат был удален нами, но собеседник пишет снова — восстанавливаем его
+    if (!rooms.has(roomId)) {
+      if (msg.from !== me.id) {
+        const sender = onlineUsers.find(u => u.id === msg.from) || { id: msg.from, name: msg.name, color: msg.color, emoji: msg.emoji };
+        rooms.set(roomId, { id: roomId, type: "dm", name: sender.name, peer: sender.id, emoji: sender.emoji, color: sender.color, online: true, messages: [], unread: 0 });
+      } else {
+        return;
+      }
+    }
+
+    const room = rooms.get(roomId);
+    // ... дальше идет ваш старый код (room.messages.push и т.д.) ...
     room.messages.push(msg); if (room.messages.length > 500) room.messages.shift();
     typingRooms.delete(roomId);
 
@@ -182,11 +195,30 @@
     if (roomId === currentRoomId) { renderHeader(); renderMessages(); }
   });
   
+  socket.on("chat:cleared", ({ roomId }) => {
+    const room = rooms.get(roomId);
+    if (room) {
+      room.messages = [];
+      if (roomId === currentRoomId) renderMessages();
+      renderChatList();
+    }
+  });
+  
   function selectRoom(id) { 
     document.title = "CrolChat"; 
     const room = rooms.get(id); if (!room) return; currentRoomId = id; room.unread = 0; app.classList.remove("show-list"); renderAll(); scrollBottom(); if (window.innerWidth > 760) inputEl.focus(); 
   }
-  
+
+  function deleteChat(id) {
+    const room = rooms.get(id);
+    if (!room || room.type === "public") return;
+    if (!confirm("Удалить этот чат? История очистится и у собеседника.")) return;
+    
+    socket.emit("chat:delete", { roomId: id });
+    rooms.delete(id);
+    if (currentRoomId === id) currentRoomId = LOBBY_ID;
+    renderAll();
+  }
   function openDmWith(userId) { for (const r of rooms.values()) { if (r.type === "dm" && r.peer === userId) { selectRoom(r.id); return; } } socket.emit("dm:open", { targetId: userId }); }
   
   function renderHeader() {
@@ -199,7 +231,18 @@
     if (typing) { status.textContent = typing + " печатает…"; status.classList.add("online"); }
     else if (room.type === "public") { status.textContent = "В сети: " + onlineUsers.length; }
     else { status.textContent = room.online ? "в сети" : "не в сети"; if (room.online) status.classList.add("online"); }
-    info.append(name, status); chatHeadEl.append(back, av, info);
+    info.append(name, status); 
+    chatHeadEl.append(back, av, info);
+
+    // Добавляем кнопку удаления (только для личных сообщений)
+    if (room.type === "dm") {
+      const delBtn = document.createElement("button");
+      delBtn.className = "delete-btn";
+      delBtn.innerHTML = "🗑️";
+      delBtn.title = "Удалить чат";
+      delBtn.addEventListener("click", () => deleteChat(room.id));
+      chatHeadEl.appendChild(delBtn);
+    }
   }
   
   function renderChatList() {
