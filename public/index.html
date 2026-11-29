@@ -55,7 +55,11 @@
   .badge { flex-shrink: 0; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--accent); color: #04281d; font-size: 11px; font-weight: 700; display: grid; place-items: center; }
   
   .chat { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--panel); }
-  .chat-head { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,.015); min-height: 66px; }
+  .chat-head { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,.015); min-height: 66px; animation: fadeSlideDown 0.3s ease-out; }
+   @keyframes fadeSlideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
   .back-btn { display: none; font-size: 24px; cursor: pointer; background: transparent; border: none; color: white; }
   .head-info { min-width: 0; flex: 1; }
   .head-name { font-size: 15px; font-weight: 600; }
@@ -81,9 +85,24 @@
   .attach-btn { flex: 0 0 48px; width: 48px; height: 48px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel-2); color: var(--muted); font-size: 20px; cursor: pointer; display: grid; place-items: center; }
   .attach-btn:hover { background: #232d3d; color: var(--text); }
   
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(3,6,10,.75); backdrop-filter: blur(5px); display: none; place-items: center; padding: 20px; z-index: 50; }
-  .modal-backdrop.open { display: grid; }
-  .modal { width: min(380px, 100%); background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 24px; }
+    .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(3,6,10,.75); backdrop-filter: blur(5px);
+    display: grid; place-items: center; padding: 20px; z-index: 50;
+    opacity: 0; visibility: hidden; /* <-- Скрываем плавно */
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+  }
+  .modal-backdrop.open {
+    opacity: 1; visibility: visible;
+  }
+  
+  .modal {
+    width: min(380px, 100%); background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 24px;
+    transform: translateY(15px) scale(0.95); /* <-- Начальное состояние (чуть ниже и меньше) */
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* <-- Эффект пружины */
+  }
+  .modal-backdrop.open .modal {
+    transform: translateY(0) scale(1); /* <-- Конечное состояние (на месте) */
+  }
   .modal h3 { font-size: 17px; margin-bottom: 6px; }
   .modal p { font-size: 12.5px; color: var(--muted); margin-bottom: 16px; }
   .modal input[type="text"], .modal input[type="nickname"] { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 14px; outline: none; }
