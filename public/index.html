@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="icon" type="image/png" href="/icon-512.png">
-  <link rel="apple-touch-icon" href="/icon-512.png">
-  <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#080b10">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>CrolChat — онлайн-мессенджер</title>
+<link rel="icon" type="image/png" href="/icon-512.png">
+<link rel="apple-touch-icon" href="/icon-512.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#080b10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
@@ -25,21 +25,27 @@
   .logo-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); font-size: 16px; }
   .conn-dot { width: 9px; height: 9px; border-radius: 50%; background: #5b6779; flex-shrink: 0; transition: 0.3s; }
   .conn-dot.on { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  
   .me-chip { display: flex; align-items: center; gap: 8px; margin: 0 12px 10px; padding: 9px 12px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
   .find-wrap { display: flex; gap: 6px; padding: 0 12px 10px; }
   .find-wrap input { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 12px; outline: none; }
   .find-wrap button { padding: 0 12px; border-radius: 10px; border: none; background: var(--accent); color: #04281d; font-weight: 700; cursor: pointer; font-size: 14px; }
+  
   .search-wrap { padding: 0 12px 8px; }
   .search-wrap input { width: 100%; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 13px; outline: none; }
   .chat-list { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 8px 10px; }
   .section-title { padding: 12px 12px 6px; font-size: 11px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
-  .chat-item { display: flex; gap: 12px; align-items: center; padding: 9px 10px; border-radius: 14px; cursor: pointer; }
+  
+  .chat-item { display: flex; gap: 12px; align-items: center; padding: 9px 10px; border-radius: 14px; cursor: pointer; transition: background 0.2s, transform 0.1s; }
   .chat-item:hover { background: rgba(255,255,255,.04); }
+  .chat-item:active { transform: scale(0.97); }
   .chat-item.active { background: var(--panel-2); box-shadow: inset 3px 0 0 var(--accent); }
+  
   .avatar { position: relative; flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; }
   .avatar.small { flex-basis: 40px; width: 40px; height: 40px; font-size: 18px; }
   .status-dot { position: absolute; right: -1px; bottom: -1px; width: 13px; height: 13px; border-radius: 50%; background: #5b6779; border: 2.5px solid var(--panel-3); }
   .status-dot.on { background: var(--accent); }
+  
   .chat-body { flex: 1; min-width: 0; }
   .chat-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
   .chat-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -47,6 +53,7 @@
   .chat-bottom { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-top: 2px; }
   .chat-preview { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .badge { flex-shrink: 0; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--accent); color: #04281d; font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+  
   .chat { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--panel); }
   .chat-head { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,.015); min-height: 66px; }
   .back-btn { display: none; font-size: 24px; cursor: pointer; background: transparent; border: none; color: white; }
@@ -54,32 +61,41 @@
   .head-name { font-size: 15px; font-weight: 600; }
   .head-status { font-size: 12px; color: var(--muted); }
   .head-status.online { color: var(--accent); }
-  .delete-btn { background: transparent; border: none; color: var(--muted); font-size: 18px; cursor: pointer; transition: 0.2s; }
-  .delete-btn:hover { color: #ef4444; transform: scale(1.1); }
-  .messages { flex: 1; min-height: 0; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 8px; }
+  .delete-btn { background: transparent; border: none; color: var(--muted); font-size: 18px; cursor: pointer; }
+  
+  .messages { flex: 1; min-height: 0; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 8px; animation: fadeSlideIn 0.3s ease-out; }
+  @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  
   .msg { max-width: min(72%, 540px); padding: 9px 13px; border-radius: 16px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
   .msg.own { align-self: flex-end; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #04281d; border-bottom-right-radius: 5px; font-weight: 500; }
   .msg.other { align-self: flex-start; background: var(--panel-2); border-bottom-left-radius: 5px; }
   .msg-author { font-size: 11px; font-weight: 700; margin-bottom: 3px; }
   .msg .time { font-size: 10px; opacity: .55; margin-left: 8px; }
-  .empty-chat { margin: auto; text-align: center; color: var(--muted); font-size: 13.5px; }
-  .composer { display: flex; gap: 10px; padding: 14px 16px; border-top: 1px solid var(--border); background: rgba(255,255,255,.015); }
-  .composer input { flex: 1; min-width: 0; padding: 13px 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 14px; outline: none; }
-  .send-btn { flex: 0 0 48px; width: 48px; height: 48px; border: none; border-radius: 14px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #04281d; font-size: 18px; cursor: pointer; }
-  .attach-btn { flex: 0 0 48px; width: 48px; height: 48px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel-2); color: var(--muted); font-size: 20px; cursor: pointer; transition: .18s; display: grid; place-items: center; }
-  .attach-btn:hover { background: #232d3d; color: var(--text); }
   .msg-img { max-width: 100%; border-radius: 12px; margin-top: 4px; display: block; cursor: pointer; transition: 0.2s; }
   .msg-img:hover { opacity: 0.9; }
+  .empty-chat { margin: auto; text-align: center; color: var(--muted); font-size: 13.5px; }
+  
+  .composer { display: flex; gap: 10px; padding: 14px 16px; border-top: 1px solid var(--border); background: rgba(255,255,255,.015); }
+  .composer input[type="text"] { flex: 1; min-width: 0; padding: 13px 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 14px; outline: none; }
+  .send-btn { flex: 0 0 48px; width: 48px; height: 48px; border: none; border-radius: 14px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #04281d; font-size: 18px; cursor: pointer; }
+  .attach-btn { flex: 0 0 48px; width: 48px; height: 48px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel-2); color: var(--muted); font-size: 20px; cursor: pointer; display: grid; place-items: center; }
+  .attach-btn:hover { background: #232d3d; color: var(--text); }
+  
   .modal-backdrop { position: fixed; inset: 0; background: rgba(3,6,10,.75); backdrop-filter: blur(5px); display: none; place-items: center; padding: 20px; z-index: 50; }
   .modal-backdrop.open { display: grid; }
   .modal { width: min(380px, 100%); background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 24px; }
   .modal h3 { font-size: 17px; margin-bottom: 6px; }
   .modal p { font-size: 12.5px; color: var(--muted); margin-bottom: 16px; }
-  .modal input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 14px; outline: none; }
+  .modal input[type="text"], .modal input[type="nickname"] { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 14px; outline: none; }
   .btn { padding: 11px 22px; border-radius: 12px; border: none; font-size: 13.5px; font-weight: 700; cursor: pointer; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #04281d; width: 100%; margin-top: 16px; }
+  
   .profile-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
   .profile-id-box { display: flex; justify-content: space-between; align-items: center; background: var(--panel-2); padding: 12px; border-radius: 12px; border: 1px solid var(--border); font-family: monospace; font-size: 16px; letter-spacing: 1px; margin-bottom: 16px; }
   .copy-btn { background: transparent; border: 1px solid var(--accent); color: var(--accent); padding: 4px 8px; border-radius: 6px; cursor: pointer; font-size: 11px; }
+  
+  .me-chip, .btn, .attach-btn, .back-btn, .delete-btn, .copy-btn, .send-btn { transition: transform 0.1s ease, background 0.2s ease, opacity 0.2s ease; }
+  .me-chip:active, .btn:active, .attach-btn:active, .back-btn:active, .delete-btn:active, .copy-btn:active, .send-btn:active { transform: scale(0.94); opacity: 0.8; }
+
   @media (max-width: 760px) {
     body { padding: 0; }
     .app { width: 100%; height: 100%; grid-template-columns: 1fr; border: none; border-radius: 0; }
@@ -106,12 +122,17 @@
     <div class="search-wrap"><input type="search" id="search" placeholder="Поиск по чатам" /></div>
     <div class="chat-list" id="chatList"></div>
   </aside>
+  
   <main class="chat">
     <header class="chat-head" id="chatHead"></header>
     <div class="messages" id="messages"></div>
-        <form class="composer" id="composer">
+    <form class="composer" id="composer">
       <input type="file" id="fileInput" accept="image/*" style="display: none;" />
-      <button type="button" class="attach-btn" id="attachBtn" title="Прикрепить фото">📎</button>
+      <button type="button" class="attach-btn" id="attachBtn" title="Прикрепить фото">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+        </svg>
+      </button>
       <input type="text" id="msgInput" placeholder="Написать сообщение…" autocomplete="off" maxlength="2000" />
       <button type="submit" class="send-btn">➤</button>
     </form>
@@ -123,7 +144,7 @@
     <h3>Добро пожаловать в CrolChat 🐇</h3>
     <p>Введите имя, под которым вас увидят другие.</p>
     <form id="nameForm">
-      <input id="nameInput" placeholder="Ваше имя" maxlength="24" autocomplete="nickname" />
+      <input id="nameInput" type="nickname" placeholder="Ваше имя" maxlength="24" autocomplete="nickname" />
       <button type="submit" class="btn">Войти в чат</button>
     </form>
   </div>
@@ -205,39 +226,22 @@
     typingRooms.delete(roomId);
 
     if (!me || msg.from !== me.id) {
-            try {
+      try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const now = ctx.currentTime;
-        
-        // Функция для создания одной "ноты"
         const playNote = (freq, startTime, duration) => {
-          const osc = ctx.createOscillator();
-          const gainNode = ctx.createGain();
-          
-          osc.type = 'sine'; // Мягкий звук
-          osc.frequency.setValueAtTime(freq, startTime);
-          
-          // Плавное затухание (как у колокольчика)
-          gainNode.gain.setValueAtTime(0, startTime);
-          gainNode.gain.linearRampToValueAtTime(0.3, startTime + 0.02);
-          gainNode.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
-          
-          osc.connect(gainNode);
-          gainNode.connect(ctx.destination);
-          
-          osc.start(startTime);
-          osc.stop(startTime + duration);
+          const osc = ctx.createOscillator(); const gainNode = ctx.createGain();
+          osc.type = 'sine'; osc.frequency.setValueAtTime(freq, startTime);
+          gainNode.gain.setValueAtTime(0, startTime); gainNode.gain.linearRampToValueAtTime(0.3, startTime + 0.02); gainNode.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+          osc.connect(gainNode); gainNode.connect(ctx.destination);
+          osc.start(startTime); osc.stop(startTime + duration);
         };
-        
-        // Играем классический двухтональный "дзынь"
-        playNote(1046.50, now, 0.4);        // Первая нота (До)
-        playNote(1318.51, now + 0.1, 0.5);  // Вторая нота (Ми) чуть позже
-        
+        playNote(1046.50, now, 0.4); playNote(1318.51, now + 0.1, 0.5);
       } catch (e) { console.log("Звук заблокирован"); }
 
       if (document.hidden) {
         if ("Notification" in window && Notification.permission === "granted") {
-          new Notification("CrolChat", { body: msg.name + ": " + msg.text, icon: "https://cdn-icons-png.flaticon.com/512/616/616430.png" });
+          new Notification("CrolChat", { body: msg.name + ": " + (msg.text || "📷 Фото"), icon: "/icon-512.png" });
         }
         document.title = "🔔 Новое сообщение — CrolChat";
       }
@@ -255,13 +259,17 @@
   });
 
   socket.on("chat:cleared", ({ roomId }) => { const room = rooms.get(roomId); if (room) { room.messages = []; if (roomId === currentRoomId) renderMessages(); renderChatList(); } });
-
   socket.on("user:found", ({ user }) => { $("findIdInput").value = ""; openDmWith(user.id); });
   socket.on("user:not_found", ({ targetId }) => { alert("Пользователь с ID " + targetId + " не найден."); });
 
   function selectRoom(id) {
     document.title = "CrolChat";
-    const room = rooms.get(id); if (!room) return; currentRoomId = id; room.unread = 0; app.classList.remove("show-list"); renderAll(); scrollBottom(); if (window.innerWidth > 760) inputEl.focus();
+    const room = rooms.get(id); if (!room) return; 
+    currentRoomId = id; room.unread = 0; app.classList.remove("show-list"); 
+    renderAll(); scrollBottom(); 
+    const msgs = document.getElementById("messages");
+    msgs.style.animation = 'none'; msgs.offsetHeight; msgs.style.animation = null; 
+    if (window.innerWidth > 760) inputEl.focus();
   }
 
   function openDmWith(userId) { for (const r of rooms.values()) { if (r.type === "dm" && r.peer === userId) { selectRoom(r.id); return; } } socket.emit("dm:open", { targetId: userId }); }
@@ -271,9 +279,7 @@
     if (!room || room.type === "public") return;
     if (!confirm("Удалить этот чат? История очистится и у собеседника.")) return;
     socket.emit("chat:delete", { roomId: id });
-    rooms.delete(id);
-    if (currentRoomId === id) currentRoomId = LOBBY_ID;
-    renderAll();
+    rooms.delete(id); if (currentRoomId === id) currentRoomId = LOBBY_ID; renderAll();
   }
 
   function renderHeader() {
@@ -287,13 +293,13 @@
     else if (room.type === "public") { status.textContent = "В сети: " + onlineUsers.length; }
     else { status.textContent = room.online ? "в сети" : "не в сети"; if (room.online) status.classList.add("online"); }
     info.append(name, status); chatHeadEl.append(back, av, info);
-    if (room.type === "dm") { const delBtn = document.createElement("button"); delBtn.className = "delete-btn"; delBtn.innerHTML = "🗑️"; delBtn.title = "Удалить чат"; delBtn.addEventListener("click", () => deleteChat(room.id)); chatHeadEl.appendChild(delBtn); }
+    if (room.type === "dm") { const delBtn = document.createElement("button"); delBtn.className = "delete-btn"; delBtn.innerHTML = "🗑️"; delBtn.addEventListener("click", () => deleteChat(room.id)); chatHeadEl.appendChild(delBtn); }
   }
 
   function renderChatList() {
     chatListEl.innerHTML = ""; const q = filter.toLowerCase();
     const lobby = rooms.get(LOBBY_ID); const dms = [...rooms.values()].filter(r => r.type === "dm").sort((a, b) => lastTs(b) - lastTs(a));
-    const matches = r => !q || r.name.toLowerCase().includes(q) || r.messages.some(m => m.text.toLowerCase().includes(q));
+    const matches = r => !q || r.name.toLowerCase().includes(q) || r.messages.some(m => (m.text || "").toLowerCase().includes(q));
     if (lobby && matches(lobby)) { addSection("Чаты"); chatListEl.appendChild(roomItemEl(lobby)); }
     const visibleDms = dms.filter(matches);
     if (visibleDms.length) { addSection("Личные сообщения"); visibleDms.forEach(r => chatListEl.appendChild(roomItemEl(r))); }
@@ -310,7 +316,8 @@
     const time = document.createElement("div"); time.className = "chat-time"; const last = room.messages[room.messages.length - 1]; time.textContent = last ? fmtTime(last.ts) : "";
     top.append(name, time);
     const bottom = document.createElement("div"); bottom.className = "chat-bottom";
-    const prev = document.createElement("div"); prev.className = "chat-preview"; prev.textContent = last ? (me && last.from === me.id ? "Вы: " : "") + last.text : "Нет сообщений";
+    const prev = document.createElement("div"); prev.className = "chat-preview"; 
+    prev.textContent = last ? (me && last.from === me.id ? "Вы: " : "") + (last.image ? "📷 Фото" : last.text) : "Нет сообщений";
     bottom.appendChild(prev);
     if (room.unread > 0) { const b = document.createElement("div"); b.className = "badge"; b.textContent = room.unread > 99 ? "99+" : room.unread; bottom.appendChild(b); }
     body.append(top, bottom); el.append(av, body); el.addEventListener("click", () => selectRoom(room.id)); return el;
@@ -324,40 +331,19 @@
     scrollBottom();
   }
 
-    function msgEl(m, room) {
+  function msgEl(m, room) {
     const own = me && m.from === me.id; 
-    const el = document.createElement("div"); 
-    el.className = "msg " + (own ? "own" : "other");
+    const el = document.createElement("div"); el.className = "msg " + (own ? "own" : "other");
+    if (!own && room.type === "public") { const author = document.createElement("div"); author.className = "msg-author"; author.style.color = m.color; author.textContent = m.name; el.appendChild(author); }
     
-    if (!own && room.type === "public") { 
-      const author = document.createElement("div"); 
-      author.className = "msg-author"; 
-      author.style.color = m.color; 
-      author.textContent = m.name; 
-      el.appendChild(author); 
-    }
-    
-    // Если есть картинка — показываем её
     if (m.image) {
-      const img = document.createElement("img");
-      img.src = m.image;
-      img.className = "msg-img";
-      img.addEventListener("click", () => window.open(m.image, "_blank"));
-      el.appendChild(img);
+      const img = document.createElement("img"); img.src = m.image; img.className = "msg-img";
+      img.addEventListener("click", () => window.open(m.image, "_blank")); el.appendChild(img);
     } 
-    // Если есть текст — показываем текст
     if (m.text) {
-      const text = document.createElement("span"); 
-      text.textContent = m.text;
-      el.appendChild(text);
+      const text = document.createElement("span"); text.textContent = m.text; el.appendChild(text);
     }
-
-    // Время сообщения (добавляем только один раз)
-    const time = document.createElement("span"); 
-    time.className = "time"; 
-    time.textContent = fmtTime(m.ts);
-    el.appendChild(time); 
-    
+    const time = document.createElement("span"); time.className = "time"; time.textContent = fmtTime(m.ts); el.appendChild(time); 
     return el;
   }
 
@@ -365,93 +351,62 @@
   function scrollBottom() { messagesEl.scrollTop = messagesEl.scrollHeight; }
   function renderAll() { renderHeader(); renderChatList(); renderMessages(); }
 
-    // --- ЛОГИКА ОТПРАВКИ ФОТО ---
   function compressImage(file) {
     return new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
+      const reader = new FileReader(); reader.readAsDataURL(file);
       reader.onload = (e) => {
-        const img = new Image();
-        img.src = e.target.result;
+        const img = new Image(); img.src = e.target.result;
         img.onload = () => {
           const canvas = document.createElement("canvas");
-          const MAX_WIDTH = 800; // Сжимаем до 800px по ширине
-          const scale = MAX_WIDTH / img.width;
-          
-          canvas.width = MAX_WIDTH;
-          canvas.height = img.height * scale;
-          
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          
-          // Качество 0.7 — хороший баланс между весом и четкостью
+          const MAX_WIDTH = 800; const scale = MAX_WIDTH / img.width;
+          canvas.width = MAX_WIDTH; canvas.height = img.height * scale;
+          const ctx = canvas.getContext("2d"); ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
           resolve(canvas.toDataURL("image/jpeg", 0.7)); 
         };
       };
     });
   }
 
-  $("attachBtn").addEventListener("click", () => $("fileInput").click());
-
-  $("fileInput").addEventListener("change", async (e) => {
-    const file = e.target.files[0];
-    if (!file || !currentRoomId) return;
-    
-    // Показываем индикатор загрузки
-    inputEl.placeholder = "Сжатие фото...";
-    inputEl.disabled = true;
-    
-    try {
-      const base64Image = await compressImage(file);
-      socket.emit("message", { roomId: currentRoomId, text: "", image: base64Image });
-    } catch (err) {
-      alert("Ошибка при обработке фото");
-    } finally {
-      inputEl.placeholder = "Написать сообщение…";
-      inputEl.disabled = false;
-      $("fileInput").value = ""; // Очищаем инпут
-    }
-  });
-  // -----------------------------
-
   composerEl.addEventListener("submit", e => { e.preventDefault(); const text = inputEl.value.trim(); if (!text || !currentRoomId) return; socket.emit("message", { roomId: currentRoomId, text }); inputEl.value = ""; inputEl.focus(); });
   inputEl.addEventListener("input", () => { if (!currentRoomId) return; const t = Date.now(); if (t - lastTypingSent > 1500) { lastTypingSent = t; socket.emit("typing", { roomId: currentRoomId }); } });
   searchEl.addEventListener("input", () => { filter = searchEl.value.trim(); renderChatList(); });
+
+  $("attachBtn").addEventListener("click", () => $("fileInput").click());
+  $("fileInput").addEventListener("change", async (e) => {
+    const file = e.target.files[0]; if (!file || !currentRoomId) return;
+    inputEl.placeholder = "Сжатие фото..."; inputEl.disabled = true;
+    try {
+      const base64Image = await compressImage(file);
+      socket.emit("message", { roomId: currentRoomId, text: "", image: base64Image });
+    } catch (err) { alert("Ошибка при обработке фото"); } finally {
+      inputEl.placeholder = "Написать сообщение…"; inputEl.disabled = false; $("fileInput").value = "";
+    }
+  });
 
   $("nameForm").addEventListener("submit", e => { e.preventDefault(); if ("Notification" in window) { Notification.requestPermission(); } const name = nameInput.value.trim(); if (!name) { nameInput.focus(); return; } nameModal.classList.remove("open"); greet(name); });
 
   meChip.addEventListener("click", () => {
     if (!me) return;
-    $("profAvatar").textContent = me.emoji;
-    $("profAvatar").style.background = me.color + "30";
-    $("profAvatar").style.color = me.color;
-    $("profName").textContent = me.name;
-    $("profId").textContent = me.id;
-    $("profileModal").classList.add("open");
+    $("profAvatar").textContent = me.emoji; $("profAvatar").style.background = me.color + "30"; $("profAvatar").style.color = me.color;
+    $("profName").textContent = me.name; $("profId").textContent = me.id; $("profileModal").classList.add("open");
   });
 
   $("findIdBtn").addEventListener("click", () => { const id = $("findIdInput").value.trim(); if (id) socket.emit("user:find", { targetId: id }); });
   $("findIdInput").addEventListener("keydown", e => { if (e.key === "Enter") $("findIdBtn").click(); });
   $("closeProfile").addEventListener("click", () => $("profileModal").classList.remove("open"));
   $("copyIdBtn").addEventListener("click", () => { navigator.clipboard.writeText(me.id).then(() => { $("copyIdBtn").textContent = "Скопировано!"; setTimeout(() => $("copyIdBtn").textContent = "Копировать", 2000); }); });
-    $("changeNameBtn").addEventListener("click", () => { 
+  
+  $("changeNameBtn").addEventListener("click", () => { 
     const newName = prompt("Введите новый ник:", me.name); 
     if (newName && newName.trim()) { 
       const trimmedName = newName.trim();
-      
-      // 1. Отправляем на сервер
       socket.emit("user:rename", { name: trimmedName }); 
-      
-      // 2. Сохраняем в память браузера, чтобы при перезагрузке не вернулся старый ник
       localStorage.setItem("crolchat_name", trimmedName);
-      
-      // 3. Мгновенно обновляем интерфейс
-      me.name = trimmedName;
-      meChip.textContent = me.emoji + "  " + trimmedName;
-      
+      me.name = trimmedName; meChip.textContent = me.emoji + "  " + trimmedName;
       $("profileModal").classList.remove("open"); 
     } 
   });
+
   const savedName = localStorage.getItem("crolchat_name");
   if (savedName) { nameModal.classList.remove("open"); } else { nameModal.classList.add("open"); setTimeout(() => nameInput.focus(), 100); }
 })();
