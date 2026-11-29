@@ -11,21 +11,18 @@
     --accent: #22c55e; --accent-2: #10b981; --text: #e7eef7; --muted: #8a97a8; --border: #1d2531;
   }
   html, body { height: 100%; }
-  body {
-    font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text);
-    display: grid; place-items: center; padding: 16px; -webkit-font-smoothing: antialiased;
-  }
-  .app {
-    width: min(1150px, 100%); height: min(800px, 100%); display: grid; grid-template-columns: 330px 1fr;
-    background: var(--panel); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.55);
-  }
+  body { font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); display: grid; place-items: center; padding: 16px; -webkit-font-smoothing: antialiased; }
+  .app { width: min(1150px, 100%); height: min(800px, 100%); display: grid; grid-template-columns: 330px 1fr; background: var(--panel); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.55); }
   .sidebar { display: flex; flex-direction: column; min-height: 0; background: var(--panel-3); border-right: 1px solid var(--border); }
   .side-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 14px 10px; }
   .logo { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; }
   .logo-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); font-size: 16px; }
-  .conn-dot { width: 9px; height: 9px; border-radius: 50%; background: #5b6779; flex-shrink: 0; }
+  .conn-dot { width: 9px; height: 9px; border-radius: 50%; background: #5b6779; flex-shrink: 0; transition: 0.3s; }
   .conn-dot.on { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
-  .me-chip { display: flex; align-items: center; gap: 8px; margin: 0 12px 10px; padding: 9px 12px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; font-size: 13px; font-weight: 600; }
+  .me-chip { display: flex; align-items: center; gap: 8px; margin: 0 12px 10px; padding: 9px 12px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .find-wrap { display: flex; gap: 6px; padding: 0 12px 10px; }
+  .find-wrap input { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 12px; outline: none; }
+  .find-wrap button { padding: 0 12px; border-radius: 10px; border: none; background: var(--accent); color: #04281d; font-weight: 700; cursor: pointer; font-size: 14px; }
   .search-wrap { padding: 0 12px 8px; }
   .search-wrap input { width: 100%; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 13px; outline: none; }
   .chat-list { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 8px 10px; }
@@ -46,12 +43,12 @@
   .badge { flex-shrink: 0; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--accent); color: #04281d; font-size: 11px; font-weight: 700; display: grid; place-items: center; }
   .chat { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--panel); }
   .chat-head { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,.015); min-height: 66px; }
-  .back-btn { display: none; font-size: 24px; cursor: pointer; }
-  .head-info { min-width: 0; }
+  .back-btn { display: none; font-size: 24px; cursor: pointer; background: transparent; border: none; color: white; }
+  .head-info { min-width: 0; flex: 1; }
   .head-name { font-size: 15px; font-weight: 600; }
   .head-status { font-size: 12px; color: var(--muted); }
   .head-status.online { color: var(--accent); }
-  .delete-btn { margin-left: auto; background: transparent; border: none; color: var(--muted); font-size: 18px; cursor: pointer; transition: 0.2s; }
+  .delete-btn { background: transparent; border: none; color: var(--muted); font-size: 18px; cursor: pointer; transition: 0.2s; }
   .delete-btn:hover { color: #ef4444; transform: scale(1.1); }
   .messages { flex: 1; min-height: 0; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 8px; }
   .msg { max-width: min(72%, 540px); padding: 9px 13px; border-radius: 16px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -70,6 +67,9 @@
   .modal p { font-size: 12.5px; color: var(--muted); margin-bottom: 16px; }
   .modal input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 14px; outline: none; }
   .btn { padding: 11px 22px; border-radius: 12px; border: none; font-size: 13.5px; font-weight: 700; cursor: pointer; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #04281d; width: 100%; margin-top: 16px; }
+  .profile-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .profile-id-box { display: flex; justify-content: space-between; align-items: center; background: var(--panel-2); padding: 12px; border-radius: 12px; border: 1px solid var(--border); font-family: monospace; font-size: 16px; letter-spacing: 1px; margin-bottom: 16px; }
+  .copy-btn { background: transparent; border: 1px solid var(--accent); color: var(--accent); padding: 4px 8px; border-radius: 6px; cursor: pointer; font-size: 11px; }
   @media (max-width: 760px) {
     body { padding: 0; }
     .app { width: 100%; height: 100%; grid-template-columns: 1fr; border: none; border-radius: 0; }
@@ -78,13 +78,6 @@
     .app.show-list .chat { display: none; }
     .back-btn { display: block; }
     .msg { max-width: 85%; }
-     /* Стили для поиска по ID и профиля */
-  .find-wrap { display: flex; gap: 6px; padding: 0 12px 10px; }
-  .find-wrap input { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 12px; outline: none; }
-  .find-wrap button { padding: 0 12px; border-radius: 10px; border: none; background: var(--accent); color: #04281d; font-weight: 700; cursor: pointer; font-size: 14px; }
-  .profile-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-  .profile-id-box { display: flex; justify-content: space-between; align-items: center; background: var(--panel-2); padding: 12px; border-radius: 12px; border: 1px solid var(--border); font-family: monospace; font-size: 16px; letter-spacing: 1px; margin-bottom: 16px; }
-  .copy-btn { background: transparent; border: 1px solid var(--accent); color: var(--accent); padding: 4px 8px; border-radius: 6px; cursor: pointer; font-size: 11px; }
   }
 </style>
 </head>
@@ -95,7 +88,7 @@
       <div class="logo"><span class="logo-mark">🐇</span> CrolChat</div>
       <span class="conn-dot" id="connDot"></span>
     </header>
-        <div class="me-chip" id="meChip">…</div>
+    <div class="me-chip" id="meChip">…</div>
     <div class="find-wrap">
       <input type="text" id="findIdInput" placeholder="Найти по ID..." maxlength="15" />
       <button id="findIdBtn" title="Найти">🔍</button>
@@ -112,6 +105,7 @@
     </form>
   </main>
 </div>
+
 <div class="modal-backdrop" id="nameModal">
   <div class="modal">
     <h3>Добро пожаловать в CrolChat 🐇</h3>
@@ -122,26 +116,28 @@
     </form>
   </div>
 </div>
- <div class="modal-backdrop" id="profileModal">
+
+<div class="modal-backdrop" id="profileModal">
   <div class="modal">
     <h3>Мой профиль</h3>
     <div class="profile-row">
-      <div class="avatar" id="profAvatar">🐇</div>
+      <div class="avatar" id="profAvatar" style="background: #222; font-size: 24px;">🐇</div>
       <div>
         <div style="font-size: 16px; font-weight: 600;" id="profName">Имя</div>
-        <div style="font-size: 12px; color: var(--muted);">Ваш уникальный ID для друзей:</div>
+        <div style="font-size: 12px; color: var(--muted);">Ваш уникальный ID:</div>
       </div>
     </div>
     <div class="profile-id-box">
       <span id="profId">...</span>
       <button class="copy-btn" id="copyIdBtn">Копировать</button>
     </div>
-    <div style="display: flex; gap: 10px;">
-      <button class="btn ghost" id="closeProfile">Закрыть</button>
-      <button class="btn" id="changeNameBtn">Сменить ник</button>
+    <div style="display: flex; gap: 10px; margin-top: 16px;">
+      <button class="btn" style="margin-top:0; background: var(--panel-2); color: white; border: 1px solid var(--border);" id="closeProfile">Закрыть</button>
+      <button class="btn" style="margin-top:0;" id="changeNameBtn">Сменить ник</button>
     </div>
   </div>
 </div>
+
 <script src="/socket.io/socket.io.js"></script>
 <script>
 (() => {
@@ -151,158 +147,98 @@
   const LOBBY_ID = "lobby";
   let me = null; const rooms = new Map(); let currentRoomId = null; let onlineUsers = []; let filter = ""; let greeted = false;
   const typingRooms = new Map(); const typingTimers = new Map(); let lastTypingSent = 0;
-  
+
   function getUid() { let id = localStorage.getItem("crolchat_uid"); if (!id) { id = "u" + Math.random().toString(36).slice(2, 12); localStorage.setItem("crolchat_uid", id); } return id; }
   const MY_UID = getUid();
+  
   const fmtTime = ts => new Date(ts).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
   const lastTs = r => (r.messages.length ? r.messages[r.messages.length - 1].ts : 0);
-  
+
   function avatarEl(emoji, color, small) { const d = document.createElement("div"); d.className = "avatar" + (small ? " small" : ""); d.style.background = color + "30"; d.style.color = color; d.textContent = emoji; return d; }
   function statusDot(on) { const s = document.createElement("span"); s.className = "status-dot" + (on ? " on" : ""); return s; }
   function greet(name) { if (greeted) return; greeted = true; localStorage.setItem("crolchat_name", name); socket.emit("hello", { uid: MY_UID, name }); }
-  
+
   socket.on("connect", () => { greeted = false; connDot.classList.add("on"); const saved = localStorage.getItem("crolchat_name"); if (saved) greet(saved); });
   socket.on("disconnect", () => { greeted = false; connDot.classList.remove("on"); });
-  
-    socket.on("init", ({ me: u, users, chats }) => {
-    me = u; 
-    onlineUsers = users; 
-    rooms.clear();
+
+  socket.on("init", ({ me: u, users, chats }) => {
+    me = u; onlineUsers = users; rooms.clear();
     for (const c of chats) { rooms.set(c.id, { id: c.id, type: c.type, name: c.name, peer: c.peer || null, emoji: c.emoji, color: c.color, online: c.online !== undefined ? c.online : true, messages: c.messages || [], unread: 0 }); }
     
-    // --- Вот этот блок отвечает за плашку ---
     meChip.textContent = u.emoji + "  " + u.name;
-    meChip.style.cursor = "pointer";
-    meChip.title = "Открыть профиль";
-    meChip.onclick = () => {
-      $("profAvatar").textContent = me.emoji;
-      $("profAvatar").style.background = me.color + "30";
-      $("profAvatar").style.color = me.color;
-      $("profName").textContent = me.name;
-      $("profId").textContent = me.id;
-      $("profileModal").classList.add("open");
-    };
-    // ----------------------------------------
-
-    if (!currentRoomId || !rooms.has(currentRoomId)) currentRoomId = LOBBY_ID;
-    app.classList.remove("show-list"); renderAll();
-  });
     
-    // Удаляем старый обработчик, если он был, и добавляем новый
-    const newChip = meChip.cloneNode(true);
-    meChip.parentNode.replaceChild(newChip, meChip);
-    newChip.addEventListener("click", () => {
-      const newName = prompt("Введите новый ник:", me.name);
-      if (newName && newName.trim().length > 0) {
-        socket.emit("user:rename", { name: newName.trim() });
-      }
-    });
     if (!currentRoomId || !rooms.has(currentRoomId)) currentRoomId = LOBBY_ID;
     app.classList.remove("show-list"); renderAll();
   });
-  
-    socket.on("users", users => {
-    onlineUsers = users;
-    const ids = new Set(users.map(u => u.id));
 
-    // Обновляем свой ник, если он изменился
-    if (me) {
-      const meNow = users.find(u => u.id === me.id);
-      if (meNow && meNow.name !== me.name) {
-        me.name = meNow.name;
-        document.getElementById("meChip").textContent = me.emoji + "  " + me.name;
-      }
-    }
-
-    // Обновляем ники собеседников в личных чатах
-    for (const r of rooms.values()) {
-      if (r.type === "dm") {
-        r.online = ids.has(r.peer);
-        const peer = users.find(u => u.id === r.peer);
-        if (peer) r.name = peer.name;
-      }
-    }
+  socket.on("users", users => {
+    onlineUsers = users; const ids = new Set(users.map(u => u.id));
+    if (me) { const meNow = users.find(u => u.id === me.id); if (meNow && meNow.name !== me.name) { me.name = meNow.name; meChip.textContent = me.emoji + "  " + me.name; } }
+    for (const r of rooms.values()) { if (r.type === "dm") { r.online = ids.has(r.peer); const peer = users.find(u => u.id === r.peer); if (peer) r.name = peer.name; } }
     renderAll();
   });
+
   socket.on("dm", ({ chat }) => { rooms.set(chat.id, { id: chat.id, type: chat.type, name: chat.name, peer: chat.peer, emoji: chat.emoji, color: chat.color, online: chat.online, messages: chat.messages || [], unread: 0 }); selectRoom(chat.id); });
-  
+
   socket.on("message", ({ roomId, msg }) => {
-    // Если чат был удален нами, но собеседник пишет снова — восстанавливаем его
     if (!rooms.has(roomId)) {
       if (msg.from !== me.id) {
         const sender = onlineUsers.find(u => u.id === msg.from) || { id: msg.from, name: msg.name, color: msg.color, emoji: msg.emoji };
         rooms.set(roomId, { id: roomId, type: "dm", name: sender.name, peer: sender.id, emoji: sender.emoji, color: sender.color, online: true, messages: [], unread: 0 });
-      } else {
-        return;
-      }
+      } else { return; }
     }
 
     const room = rooms.get(roomId);
-    // ... дальше идет ваш старый код (room.messages.push и т.д.) ...
     room.messages.push(msg); if (room.messages.length > 500) room.messages.shift();
     typingRooms.delete(roomId);
 
-    // --- УВЕДОМЛЕНИЯ И ЗВУК ---
     if (!me || msg.from !== me.id) {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(800, ctx.currentTime);
-        osc.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.15);
-      } catch (e) { console.log("Звук заблокирован браузером"); }
+        const osc = ctx.createOscillator(); osc.type = 'sine'; osc.frequency.setValueAtTime(800, ctx.currentTime); osc.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.15);
+      } catch (e) { console.log("Звук заблокирован"); }
 
       if (document.hidden) {
         if ("Notification" in window && Notification.permission === "granted") {
-          new Notification("CrolChat", {
-            body: msg.name + ": " + msg.text,
-            icon: "https://cdn-icons-png.flaticon.com/512/616/616430.png"
-          });
+          new Notification("CrolChat", { body: msg.name + ": " + msg.text, icon: "https://cdn-icons-png.flaticon.com/512/616/616430.png" });
         }
         document.title = "🔔 Новое сообщение — CrolChat";
       }
     }
-    // --------------------------
 
     if (roomId === currentRoomId) { renderMessages(); renderHeader(); renderChatList(); }
     else { room.unread = (room.unread || 0) + 1; renderChatList(); }
   });
-  
+
   socket.on("typing", ({ roomId, name }) => {
     typingRooms.set(roomId, name);
     clearTimeout(typingTimers.get(roomId));
     typingTimers.set(roomId, setTimeout(() => { typingRooms.delete(roomId); if (roomId === currentRoomId) { renderHeader(); renderMessages(); } }, 2600));
     if (roomId === currentRoomId) { renderHeader(); renderMessages(); }
   });
-  
-  socket.on("chat:cleared", ({ roomId }) => {
-    const room = rooms.get(roomId);
-    if (room) {
-      room.messages = [];
-      if (roomId === currentRoomId) renderMessages();
-      renderChatList();
-    }
-  });
-  
-  function selectRoom(id) { 
-    document.title = "CrolChat"; 
-    const room = rooms.get(id); if (!room) return; currentRoomId = id; room.unread = 0; app.classList.remove("show-list"); renderAll(); scrollBottom(); if (window.innerWidth > 760) inputEl.focus(); 
+
+  socket.on("chat:cleared", ({ roomId }) => { const room = rooms.get(roomId); if (room) { room.messages = []; if (roomId === currentRoomId) renderMessages(); renderChatList(); } });
+
+  socket.on("user:found", ({ user }) => { $("findIdInput").value = ""; openDmWith(user.id); });
+  socket.on("user:not_found", ({ targetId }) => { alert("Пользователь с ID " + targetId + " не найден."); });
+
+  function selectRoom(id) {
+    document.title = "CrolChat";
+    const room = rooms.get(id); if (!room) return; currentRoomId = id; room.unread = 0; app.classList.remove("show-list"); renderAll(); scrollBottom(); if (window.innerWidth > 760) inputEl.focus();
   }
 
+  function openDmWith(userId) { for (const r of rooms.values()) { if (r.type === "dm" && r.peer === userId) { selectRoom(r.id); return; } } socket.emit("dm:open", { targetId: userId }); }
+  
   function deleteChat(id) {
     const room = rooms.get(id);
     if (!room || room.type === "public") return;
     if (!confirm("Удалить этот чат? История очистится и у собеседника.")) return;
-    
     socket.emit("chat:delete", { roomId: id });
     rooms.delete(id);
     if (currentRoomId === id) currentRoomId = LOBBY_ID;
     renderAll();
   }
-  function openDmWith(userId) { for (const r of rooms.values()) { if (r.type === "dm" && r.peer === userId) { selectRoom(r.id); return; } } socket.emit("dm:open", { targetId: userId }); }
-  
+
   function renderHeader() {
     chatHeadEl.innerHTML = ""; const room = rooms.get(currentRoomId); if (!room) return;
     const back = document.createElement("button"); back.className = "back-btn"; back.textContent = "‹"; back.addEventListener("click", () => app.classList.add("show-list"));
@@ -313,29 +249,21 @@
     if (typing) { status.textContent = typing + " печатает…"; status.classList.add("online"); }
     else if (room.type === "public") { status.textContent = "В сети: " + onlineUsers.length; }
     else { status.textContent = room.online ? "в сети" : "не в сети"; if (room.online) status.classList.add("online"); }
-    info.append(name, status); 
-    chatHeadEl.append(back, av, info);
-
-    // Добавляем кнопку удаления (только для личных сообщений)
-    if (room.type === "dm") {
-      const delBtn = document.createElement("button");
-      delBtn.className = "delete-btn";
-      delBtn.innerHTML = "🗑️";
-      delBtn.title = "Удалить чат";
-      delBtn.addEventListener("click", () => deleteChat(room.id));
-      chatHeadEl.appendChild(delBtn);
-    }
+    info.append(name, status); chatHeadEl.append(back, av, info);
+    if (room.type === "dm") { const delBtn = document.createElement("button"); delBtn.className = "delete-btn"; delBtn.innerHTML = "🗑️"; delBtn.title = "Удалить чат"; delBtn.addEventListener("click", () => deleteChat(room.id)); chatHeadEl.appendChild(delBtn); }
   }
-  
+
   function renderChatList() {
     chatListEl.innerHTML = ""; const q = filter.toLowerCase();
     const lobby = rooms.get(LOBBY_ID); const dms = [...rooms.values()].filter(r => r.type === "dm").sort((a, b) => lastTs(b) - lastTs(a));
     const matches = r => !q || r.name.toLowerCase().includes(q) || r.messages.some(m => m.text.toLowerCase().includes(q));
-    const visibleLobby = lobby && matches(lobby); const visibleDms = dms.filter(matches);
+    if (lobby && matches(lobby)) { addSection("Чаты"); chatListEl.appendChild(roomItemEl(lobby)); }
+    const visibleDms = dms.filter(matches);
+    if (visibleDms.length) { addSection("Личные сообщения"); visibleDms.forEach(r => chatListEl.appendChild(roomItemEl(r))); }
   }
-  
+
   function addSection(text) { const d = document.createElement("div"); d.className = "section-title"; d.textContent = text; chatListEl.appendChild(d); }
-  
+
   function roomItemEl(room) {
     const el = document.createElement("div"); el.className = "chat-item" + (room.id === currentRoomId ? " active" : "");
     const av = avatarEl(room.emoji, room.color); if (room.type === "dm") av.appendChild(statusDot(room.online));
@@ -350,7 +278,7 @@
     if (room.unread > 0) { const b = document.createElement("div"); b.className = "badge"; b.textContent = room.unread > 99 ? "99+" : room.unread; bottom.appendChild(b); }
     body.append(top, bottom); el.append(av, body); el.addEventListener("click", () => selectRoom(room.id)); return el;
   }
-  
+
   function renderMessages() {
     messagesEl.innerHTML = ""; const room = rooms.get(currentRoomId); if (!room) return;
     if (!room.messages.length && !typingRooms.has(room.id)) { const e = document.createElement("div"); e.className = "empty-chat"; e.textContent = room.type === "public" ? "Общий чат пуст. Напишите первым! ✍️" : "Начните диалог 👋"; messagesEl.appendChild(e); return; }
@@ -358,7 +286,7 @@
     if (typingRooms.has(room.id)) messagesEl.appendChild(typingEl());
     scrollBottom();
   }
-  
+
   function msgEl(m, room) {
     const own = me && m.from === me.id; const el = document.createElement("div"); el.className = "msg " + (own ? "own" : "other");
     if (!own && room.type === "public") { const author = document.createElement("div"); author.className = "msg-author"; author.style.color = m.color; author.textContent = m.name; el.appendChild(author); }
@@ -366,52 +294,36 @@
     const time = document.createElement("span"); time.className = "time"; time.textContent = fmtTime(m.ts);
     el.append(text, time); return el;
   }
-  
+
   function typingEl() { const el = document.createElement("div"); el.className = "msg other typing"; for (let i = 0; i < 3; i++) { const d = document.createElement("span"); d.className = "typing-dot"; el.appendChild(d); } return el; }
   function scrollBottom() { messagesEl.scrollTop = messagesEl.scrollHeight; }
   function renderAll() { renderHeader(); renderChatList(); renderMessages(); }
-  
+
   composerEl.addEventListener("submit", e => { e.preventDefault(); const text = inputEl.value.trim(); if (!text || !currentRoomId) return; socket.emit("message", { roomId: currentRoomId, text }); inputEl.value = ""; inputEl.focus(); });
   inputEl.addEventListener("input", () => { if (!currentRoomId) return; const t = Date.now(); if (t - lastTypingSent > 1500) { lastTypingSent = t; socket.emit("typing", { roomId: currentRoomId }); } });
   searchEl.addEventListener("input", () => { filter = searchEl.value.trim(); renderChatList(); });
-  
-    // Поиск по ID
-  $("findIdBtn").addEventListener("click", () => {
-    const id = $("findIdInput").value.trim();
-    if (id) socket.emit("user:find", { targetId: id });
-  });
-  
-  $("findIdInput").addEventListener("keydown", e => {
-    if (e.key === "Enter") $("findIdBtn").click();
+
+  $("nameForm").addEventListener("submit", e => { e.preventDefault(); if ("Notification" in window) { Notification.requestPermission(); } const name = nameInput.value.trim(); if (!name) { nameInput.focus(); return; } nameModal.classList.remove("open"); greet(name); });
+
+  meChip.addEventListener("click", () => {
+    if (!me) return;
+    $("profAvatar").textContent = me.emoji;
+    $("profAvatar").style.background = me.color + "30";
+    $("profAvatar").style.color = me.color;
+    $("profName").textContent = me.name;
+    $("profId").textContent = me.id;
+    $("profileModal").classList.add("open");
   });
 
-  // Обработка ответов сервера на поиск
-  socket.on("user:found", ({ user }) => {
-    $("findIdInput").value = "";
-    openDmWith(user.id);
-  });
-
-  socket.on("user:not_found", ({ targetId }) => {
-    alert("Пользователь с ID " + targetId + " не найден. Убедитесь, что он находится в сети.");
-  });
-
-  // Управление окном профиля
+  $("findIdBtn").addEventListener("click", () => { const id = $("findIdInput").value.trim(); if (id) socket.emit("user:find", { targetId: id }); });
+  $("findIdInput").addEventListener("keydown", e => { if (e.key === "Enter") $("findIdBtn").click(); });
   $("closeProfile").addEventListener("click", () => $("profileModal").classList.remove("open"));
-  
-  $("copyIdBtn").addEventListener("click", () => {
-    navigator.clipboard.writeText(me.id).then(() => {
-      $("copyIdBtn").textContent = "Скопировано!";
-      setTimeout(() => $("copyIdBtn").textContent = "Копировать", 2000);
-    });
-  });
+  $("copyIdBtn").addEventListener("click", () => { navigator.clipboard.writeText(me.id).then(() => { $("copyIdBtn").textContent = "Скопировано!"; setTimeout(() => $("copyIdBtn").textContent = "Копировать", 2000); }); });
+  $("changeNameBtn").addEventListener("click", () => { const newName = prompt("Введите новый ник:", me.name); if (newName && newName.trim()) { socket.emit("user:rename", { name: newName.trim() }); $("profileModal").classList.remove("open"); } });
 
-  $("changeNameBtn").addEventListener("click", () => {
-    const newName = prompt("Введите новый ник:", me.name);
-    if (newName && newName.trim()) {
-      socket.emit("user:rename", { name: newName.trim() });
-      $("profileModal").classList.remove("open");
-    }
-  });
+  const savedName = localStorage.getItem("crolchat_name");
+  if (savedName) { nameModal.classList.remove("open"); } else { nameModal.classList.add("open"); setTimeout(() => nameInput.focus(), 100); }
+})();
 </script>
 </body>
 </html>
