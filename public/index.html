@@ -66,6 +66,10 @@
   .composer { display: flex; gap: 10px; padding: 14px 16px; border-top: 1px solid var(--border); background: rgba(255,255,255,.015); }
   .composer input { flex: 1; min-width: 0; padding: 13px 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 14px; outline: none; }
   .send-btn { flex: 0 0 48px; width: 48px; height: 48px; border: none; border-radius: 14px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #04281d; font-size: 18px; cursor: pointer; }
+  .attach-btn { flex: 0 0 48px; width: 48px; height: 48px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel-2); color: var(--muted); font-size: 20px; cursor: pointer; transition: .18s; display: grid; place-items: center; }
+  .attach-btn:hover { background: #232d3d; color: var(--text); }
+  .msg-img { max-width: 100%; border-radius: 12px; margin-top: 4px; display: block; cursor: pointer; transition: 0.2s; }
+  .msg-img:hover { opacity: 0.9; }
   .modal-backdrop { position: fixed; inset: 0; background: rgba(3,6,10,.75); backdrop-filter: blur(5px); display: none; place-items: center; padding: 20px; z-index: 50; }
   .modal-backdrop.open { display: grid; }
   .modal { width: min(380px, 100%); background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 24px; }
@@ -105,7 +109,9 @@
   <main class="chat">
     <header class="chat-head" id="chatHead"></header>
     <div class="messages" id="messages"></div>
-    <form class="composer" id="composer">
+        <form class="composer" id="composer">
+      <input type="file" id="fileInput" accept="image/*" style="display: none;" />
+      <button type="button" class="attach-btn" id="attachBtn" title="Прикрепить фото">📎</button>
       <input type="text" id="msgInput" placeholder="Написать сообщение…" autocomplete="off" maxlength="2000" />
       <button type="submit" class="send-btn">➤</button>
     </form>
@@ -321,14 +327,78 @@
   function msgEl(m, room) {
     const own = me && m.from === me.id; const el = document.createElement("div"); el.className = "msg " + (own ? "own" : "other");
     if (!own && room.type === "public") { const author = document.createElement("div"); author.className = "msg-author"; author.style.color = m.color; author.textContent = m.name; el.appendChild(author); }
-    const text = document.createElement("span"); text.textContent = m.text;
     const time = document.createElement("span"); time.className = "time"; time.textContent = fmtTime(m.ts);
-    el.append(text, time); return el;
+        if (m.image) {
+      const img = document.createElement("img");
+      img.src = m.image;
+      img.className = "msg-img";
+      // По клику на фото открываем его на весь экран в новой вкладке
+      img.addEventListener("click", () => window.open(m.image, "_blank"));
+      el.appendChild(img);
+    } else {
+      const text = document.createElement("span"); 
+      text.textContent = m.text;
+      el.appendChild(text);
+    }
+
+    const time = document.createElement("span"); 
+    time.className = "time"; 
+    time.textContent = fmtTime(m.ts);
+    el.appendChild(time); 
   }
 
   function typingEl() { const el = document.createElement("div"); el.className = "msg other typing"; for (let i = 0; i < 3; i++) { const d = document.createElement("span"); d.className = "typing-dot"; el.appendChild(d); } return el; }
   function scrollBottom() { messagesEl.scrollTop = messagesEl.scrollHeight; }
   function renderAll() { renderHeader(); renderChatList(); renderMessages(); }
+
+    // --- ЛОГИКА ОТПРАВКИ ФОТО ---
+  function compressImage(file) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = (e) => {
+        const img = new Image();
+        img.src = e.target.result;
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const MAX_WIDTH = 800; // Сжимаем до 800px по ширине
+          const scale = MAX_WIDTH / img.width;
+          
+          canvas.width = MAX_WIDTH;
+          canvas.height = img.height * scale;
+          
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          
+          // Качество 0.7 — хороший баланс между весом и четкостью
+          resolve(canvas.toDataURL("image/jpeg", 0.7)); 
+        };
+      };
+    });
+  }
+
+  $("attachBtn").addEventListener("click", () => $("fileInput").click());
+
+  $("fileInput").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file || !currentRoomId) return;
+    
+    // Показываем индикатор загрузки
+    inputEl.placeholder = "Сжатие фото...";
+    inputEl.disabled = true;
+    
+    try {
+      const base64Image = await compressImage(file);
+      socket.emit("message", { roomId: currentRoomId, text: "", image: base64Image });
+    } catch (err) {
+      alert("Ошибка при обработке фото");
+    } finally {
+      inputEl.placeholder = "Написать сообщение…";
+      inputEl.disabled = false;
+      $("fileInput").value = ""; // Очищаем инпут
+    }
+  });
+  // -----------------------------
 
   composerEl.addEventListener("submit", e => { e.preventDefault(); const text = inputEl.value.trim(); if (!text || !currentRoomId) return; socket.emit("message", { roomId: currentRoomId, text }); inputEl.value = ""; inputEl.focus(); });
   inputEl.addEventListener("input", () => { if (!currentRoomId) return; const t = Date.now(); if (t - lastTypingSent > 1500) { lastTypingSent = t; socket.emit("typing", { roomId: currentRoomId }); } });
